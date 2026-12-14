@@ -1,0 +1,75 @@
+{
+  "model": "Qwen2.5-Coder-7B-Instruct-Q4_K_M",
+  "num_questions": 15,
+  "arms": {
+    "direct_no_evidence": {
+      "correct": 0,
+      "total": 15,
+      "ex_pct": 0.0,
+      "exec_valid_pct": 60.0,
+      "avg_turns": 0.0,
+      "zero_turn_count": 15,
+      "gap_recovery_pct": 0.0
+    },
+    "self_consistency_k4": {
+      "correct": 1,
+      "total": 15,
+      "ex_pct": 6.67,
+      "exec_valid_pct": 80.0,
+      "avg_turns": 0.0,
+      "zero_turn_count": 15,
+      "gap_recovery_pct": 100.0
+    },
+    "text_only_clarify": {
+      "correct": 0,
+      "total": 15,
+      "ex_pct": 0.0,
+      "exec_valid_pct": 60.0,
+      "avg_turns": 0.0,
+      "zero_turn_count": 15,
+      "gap_recovery_pct": 0.0
+    },
+    "ours_exec_ast": {
+      "correct": 0,
+      "total": 15,
+      "ex_pct": 0.0,
+      "exec_valid_pct": 100.0,
+      "avg_turns": 0.93,
+      "zero_turn_count": 1,
+      "gap_recovery_pct": 0.0
+    },
+    "oracle_gold_evidence": {
+      "correct": 1,
+      "total": 15,
+      "ex_pct": 6.67,
+      "exec_valid_pct": 73.33,
+      "avg_turns": 0.0,
+      "zero_turn_count": 15,
+      "gap_recovery_pct": 100.0
+    }
+  },
+  "by_db": {
+    "california_schools": {
+      "direct_no_evidence": "0/5",
+      "self_consistency_k4": "1/5",
+      "text_only_clarify": "0/5",
+      "ours_exec_ast": "0/5",
+      "oracle_gold_evidence": "1/5"
+    },
+    "debit_card_specializing": {
+      "direct_no_evidence": "0/5",
+      "self_consistency_k4": "0/5",
+      "text_only_clarify": "0/5",
+      "ours_exec_ast": "0/5",
+      "oracle_gold_evidence": "0/5"
+    },
+    "student_club": {
+      "direct_no_evidence": "0/5",
+      "self_consistency_k4": "0/5",
+      "text_only_clarify": "0/5",
+      "ours_exec_ast": "0/5",
+      "oracle_gold_evidence": "0/5"
+    }
+  },
+  "elapsed_seconds": 928.0
+}

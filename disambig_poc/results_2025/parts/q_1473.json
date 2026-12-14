@@ -1,0 +1,85 @@
+{
+  "question_id": 1473,
+  "db_id": "debit_card_specializing",
+  "difficulty": "moderate",
+  "question": "What was the average monthly consumption of customers in SME for the year 2013?",
+  "gold_evidence": "Average Monthly consumption = AVG(Consumption) / 12; Year 2013 can be presented as Between 201301 And 201312; The first 4 strings of the Date values in the yearmonth table can represent year.",
+  "gold_sql": "SELECT AVG(T2.Consumption) / 12 FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE SUBSTR(T2.Date, 1, 4) = '2013' AND T1.Segment = 'SME'",
+  "gold_preview": [
+    [
+      459.9563
+    ]
+  ],
+  "arms": {
+    "direct_no_evidence": {
+      "sql": "SELECT AVG(T1.Consumption) AS AverageMonthlyConsumption\nFROM yearmonth AS T1\nJOIN customers AS T2 ON T1.CustomerID = T2.CustomerID\nWHERE T2.Segment = 'SME' AND T1.Date LIKE '2013%'",
+      "exec_ok": true,
+      "error": null,
+      "ex": 0,
+      "preview": [
+        [
+          5519.4752
+        ]
+      ],
+      "turns": 0
+    },
+    "oracle_gold_evidence": {
+      "sql": "SELECT AVG(T1.Consumption) / 12 AS AverageMonthlyConsumption\nFROM yearmonth AS T1\nJOIN customers AS T2 ON T1.CustomerID = T2.CustomerID\nWHERE T2.Segment = 'SME' AND T1.Date BETWEEN '201301' AND '201312'",
+      "exec_ok": true,
+      "error": null,
+      "ex": 1,
+      "preview": [
+        [
+          459.9563
+        ]
+      ],
+      "turns": 0
+    },
+    "self_consistency_k4": {
+      "sql": "SELECT AVG(T1.Consumption) AS AverageMonthlyConsumption\nFROM yearmonth AS T1\nJOIN customers AS T2 ON T1.CustomerID = T2.CustomerID\nWHERE T2.Segment = 'SME' AND T1.Date LIKE '2013%'",
+      "exec_ok": true,
+      "error": null,
+      "ex": 0,
+      "preview": [
+        [
+          5519.4752
+        ]
+      ],
+      "turns": 0,
+      "num_clusters": 1
+    },
+    "text_only_clarify": {
+      "sql": "SELECT AVG(T1.Consumption) AS AverageMonthlyConsumption\nFROM yearmonth AS T1\nJOIN customers AS T2 ON T1.CustomerID = T2.CustomerID\nWHERE T2.Segment = 'SME' AND T1.Date LIKE '2013%'",
+      "exec_ok": true,
+      "error": null,
+      "ex": 0,
+      "preview": [
+        [
+          5519.4752
+        ]
+      ],
+      "turns": 0,
+      "agent_question": null,
+      "user_reply": null
+    },
+    "ours_exec_ast": {
+      "sql": "SELECT AVG(T1.Consumption) AS AverageMonthlyConsumption\nFROM yearmonth AS T1\nJOIN customers AS T2 ON T1.CustomerID = T2.CustomerID\nWHERE T2.Segment = 'SME' AND T1.Date LIKE '2013%'",
+      "exec_ok": true,
+      "error": null,
+      "ex": 0,
+      "preview": [
+        [
+          5519.4752
+        ]
+      ],
+      "turns": 0,
+      "stop_reason": "UNANIMOUS_EXECUTION_EQUIVALENCE",
+      "num_hypotheses": 2,
+      "num_clusters": 1,
+      "ambiguity_types": [],
+      "ast_diff_report": "All valid SQL hypotheses produced identical results on the database.",
+      "agent_question": null,
+      "user_reply": null
+    }
+  }
+}

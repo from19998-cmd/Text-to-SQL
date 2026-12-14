@@ -1,0 +1,1536 @@
+[
+  {
+    "question_id": 153,
+    "db_id": "debit_card_specializing",
+    "difficulty": "challenging",
+    "question": "I'm reviewing our 2012 performance and want to see which client segments hold our small-scale customers. For each client segment, can you tell me how many customers had total consumption below 30,000 over the whole of 2012? Please count only customers who used their cards at some point during 2012, and treat 30,000 as a strict limit - someone at exactly 30,000 doesn't count. I just need the client segment and the number of such customers per segment.",
+    "gold_evidence": "Consumption means the amount spent through a customer's fuel cards.",
+    "gold_sql": "WITH yearly AS (SELECT CustomerID, SUM(Consumption) AS total_consumption FROM yearmonth WHERE Date >= '201201' AND Date <= '201212' GROUP BY CustomerID HAVING SUM(Consumption) < 30000) SELECT c.Segment AS segment, COUNT(*) AS customers FROM yearly AS y INNER JOIN customers AS c ON c.CustomerID = y.CustomerID GROUP BY c.Segment ORDER BY c.Segment",
+    "gold_preview": [
+      [
+        "KAM",
+        1123
+      ],
+      [
+        "LAM",
+        2031
+      ],
+      [
+        "SME",
+        21869
+      ]
+    ],
+    "arms": {
+      "direct_no_evidence": {
+        "sql": "SELECT \n    T2.Segment, \n    COUNT(DISTINCT T1.CustomerID) AS CustomerCount\nFROM \n    yearmonth AS T1\nJOIN \n    customers AS T2 ON T1.CustomerID = T2.CustomerID\nJOIN \n    transactions_1k AS T3 ON T1.CustomerID = T3.CustomerID\nWHERE \n    T1.Date LIKE '2012%' \n    AND T1.Consumption < 30000\nGROUP BY \n    T2.Segment",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "KAM",
+            108
+          ],
+          [
+            "LAM",
+            165
+          ],
+          [
+            "SME",
+            218
+          ]
+        ],
+        "turns": 0
+      },
+      "oracle_gold_evidence": {
+        "sql": "SELECT \n    c.Segment, \n    COUNT(y.CustomerID) AS CustomerCount\nFROM \n    yearmonth y\nJOIN \n    customers c ON y.CustomerID = c.CustomerID\nWHERE \n    y.Date LIKE '2012%'\nGROUP BY \n    c.Segment\nHAVING \n    SUM(y.Consumption) < 30000",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [],
+        "turns": 0
+      },
+      "self_consistency_k4": {
+        "sql": "SELECT \n    T2.Segment, \n    COUNT(DISTINCT T1.CustomerID) AS CustomerCount\nFROM \n    yearmonth AS T1\nJOIN \n    customers AS T2 ON T1.CustomerID = T2.CustomerID\nJOIN \n    transactions_1k AS T3 ON T1.CustomerID = T3.CustomerID\nWHERE \n    T1.Date LIKE '2012%' \n    AND T1.Consumption < 30000\nGROUP BY \n    T2.Segment",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "KAM",
+            108
+          ],
+          [
+            "LAM",
+            165
+          ],
+          [
+            "SME",
+            218
+          ]
+        ],
+        "turns": 0,
+        "num_clusters": 2
+      },
+      "text_only_clarify": {
+        "sql": "SELECT \n    T2.Segment, \n    COUNT(DISTINCT T1.CustomerID) AS CustomerCount\nFROM \n    yearmonth AS T1\nJOIN \n    customers AS T2 ON T1.CustomerID = T2.CustomerID\nJOIN \n    transactions_1k AS T3 ON T1.CustomerID = T3.CustomerID\nWHERE \n    T1.Date LIKE '2012%' \n    AND T1.Consumption < 30000\nGROUP BY \n    T2.Segment",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "KAM",
+            108
+          ],
+          [
+            "LAM",
+            165
+          ],
+          [
+            "SME",
+            218
+          ]
+        ],
+        "turns": 0,
+        "agent_question": null,
+        "user_reply": null
+      },
+      "ours_exec_ast": {
+        "sql": "SELECT \n    c.Segment, \n    COUNT(DISTINCT c.CustomerID) AS CustomerCount\nFROM \n    customers c\nJOIN \n    yearmonth y ON c.CustomerID = y.CustomerID\nJOIN \n    transactions_1k t ON c.CustomerID = t.CustomerID\nWHERE \n    y.Date LIKE '2012%' \n    AND y.Consumption < 30000\nGROUP BY \n    c.Segment",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "KAM",
+            108
+          ],
+          [
+            "LAM",
+            165
+          ],
+          [
+            "SME",
+            218
+          ]
+        ],
+        "turns": 1,
+        "stop_reason": "EXECUTION_CLUSTER_CONFLICT",
+        "num_hypotheses": 4,
+        "num_clusters": 3,
+        "ambiguity_types": [
+          "COLUMN_MAPPING",
+          "FORMULA_OR_AGGREGATION",
+          "JOIN_OR_SCOPE"
+        ],
+        "ast_diff_report": "Cluster 1 (votes=2, rows=3, sample_output=[('KAM', 108), ('LAM', 165), ('SME', 218)]):\n  SQL: SELECT \n    c.Segment, \n    COUNT(DISTINCT y.CustomerID) AS CustomerCount\nFROM \n    customers c\nJOIN \n    yearmonth y ON c.CustomerID = y.CustomerID\nJOIN \n    transactions_1k t ON c.CustomerID = t.CustomerID\nWHERE \n    y.Date LIKE '2012%' \n    AND y.Consumption < 30000\nGROUP BY \n    c.Segment\nCluster 2 (votes=1, rows=3, sample_output=[('KAM', 1746), ('LAM', 3476), ('SME', 22409)]):\n  SQL: SELECT \n    c.Segment, \n    COUNT(DISTINCT c.CustomerID) AS CustomerCount\nFROM \n    customers c\nJOIN \n    yearmonth y ON c.CustomerID = y.CustomerID\nWHERE \n    y.Date LIKE '2012%'\n    AND y.Consumption < 30000\nGROUP BY \n    c.Segment\nCluster 3 (votes=1, rows=3, sample_output=[('KAM', 134), ('LAM', 165), ('SME', 218)]):\n  SQL: SELECT \n    c.Segment, \n    COUNT(DISTINCT c.CustomerID) AS CustomerCount\nFROM \n    customers c\nJOIN \n    transactions_1k t ON c.CustomerID = t.CustomerID\nWHERE \n    t.Date LIKE '2012%'\nGROUP BY \n    c.Segment\nHAVING \n    SUM(t.Amount) < 30000\nAST Diff - Contested Columns: ['t.customerid']\nAST Diff - Contested Formula/Aggregation: ['count(distinct c.customerid)', 'count(distinct y.customerid)']\nAST Diff - Contested Tables/Joins/Limits: ['transactions_1k']",
+        "agent_question": "Which definition should we use to identify small-scale customers: those who had total consumption below 30,000 over the whole of 2012, or those who used their cards at some point during 2012 and had total consumption below 30,000?",
+        "user_reply": "To identify small-scale customers, we should use those who had total consumption below 30,000 over the whole of 2012."
+      }
+    }
+  },
+  {
+    "question_id": 154,
+    "db_id": "debit_card_specializing",
+    "difficulty": "challenging",
+    "question": "I'm reviewing 2013 uptake and want to know the genuinely active cardholder base in each client segment. For each client segment, how many of that segment's customers consumed any fuel at all during the calendar year 2013? I just need the client segment and the number of customers who consumed fuel in 2013, nothing else.",
+    "gold_evidence": "A customer's consumption for a month is the amount of fuel recorded against them for that month; by 'consumed any fuel in 2013' I mean they had fuel recorded against them in at least one month of 2013.",
+    "gold_sql": "SELECT c.Segment AS segment, COUNT(DISTINCT y.CustomerID) AS customers_with_fuel_2013 FROM customers AS c INNER JOIN yearmonth AS y ON c.CustomerID = y.CustomerID WHERE y.Date BETWEEN '201301' AND '201312' AND y.Consumption > 0 GROUP BY c.Segment ORDER BY c.Segment",
+    "gold_preview": [
+      [
+        "KAM",
+        1833
+      ],
+      [
+        "LAM",
+        3539
+      ],
+      [
+        "SME",
+        22246
+      ]
+    ],
+    "arms": {
+      "direct_no_evidence": {
+        "sql": "SELECT \n    c.Segment, \n    COUNT(DISTINCT t.CustomerID) AS ActiveCardholders\nFROM \n    transactions_1k t\nJOIN \n    customers c ON t.CustomerID = c.CustomerID\nWHERE \n    t.Date LIKE '2013%'\nGROUP BY \n    c.Segment",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [],
+        "turns": 0
+      },
+      "oracle_gold_evidence": {
+        "sql": "SELECT \n    c.Segment, \n    COUNT(DISTINCT y.CustomerID) AS ActiveCardholders\nFROM \n    yearmonth y\nJOIN \n    customers c ON y.CustomerID = c.CustomerID\nWHERE \n    y.Date LIKE '2013%'\nGROUP BY \n    c.Segment",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "KAM",
+            1836
+          ],
+          [
+            "LAM",
+            3541
+          ],
+          [
+            "SME",
+            22274
+          ]
+        ],
+        "turns": 0
+      },
+      "self_consistency_k4": {
+        "sql": "SELECT \n    c.Segment, \n    COUNT(DISTINCT t.CustomerID) AS ActiveCardholders\nFROM \n    transactions_1k t\nJOIN \n    yearmonth ym ON t.CustomerID = ym.CustomerID\nJOIN \n    customers c ON t.CustomerID = c.CustomerID\nWHERE \n    ym.Date LIKE '2013%'\nGROUP BY \n    c.Segment",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "KAM",
+            133
+          ],
+          [
+            "LAM",
+            165
+          ],
+          [
+            "SME",
+            205
+          ]
+        ],
+        "turns": 0,
+        "num_clusters": 3
+      },
+      "text_only_clarify": {
+        "sql": "SELECT \n    c.Segment, \n    COUNT(DISTINCT t.CustomerID) AS ActiveCardholders\nFROM \n    transactions_1k t\nJOIN \n    customers c ON t.CustomerID = c.CustomerID\nWHERE \n    t.Date LIKE '2013%'\nGROUP BY \n    c.Segment",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [],
+        "turns": 0,
+        "agent_question": null,
+        "user_reply": null
+      },
+      "ours_exec_ast": {
+        "sql": "SELECT \n    c.Segment, \n    COUNT(DISTINCT y.CustomerID) AS ActiveCardholders\nFROM \n    yearmonth y\nJOIN \n    customers c ON y.CustomerID = c.CustomerID\nWHERE \n    y.Date LIKE '2013%'\nGROUP BY \n    c.Segment",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "KAM",
+            1836
+          ],
+          [
+            "LAM",
+            3541
+          ],
+          [
+            "SME",
+            22274
+          ]
+        ],
+        "turns": 1,
+        "stop_reason": "EXECUTION_CLUSTER_CONFLICT",
+        "num_hypotheses": 2,
+        "num_clusters": 2,
+        "ambiguity_types": [
+          "COLUMN_MAPPING",
+          "FORMULA_OR_AGGREGATION",
+          "JOIN_OR_SCOPE"
+        ],
+        "ast_diff_report": "Cluster 1 (votes=1, rows=3, sample_output=[('KAM', 1836), ('LAM', 3541), ('SME', 22274)]):\n  SQL: SELECT \n    c.Segment, \n    COUNT(DISTINCT y.CustomerID) AS ActiveCardholders\nFROM \n    yearmonth y\nJOIN \n    customers c ON y.CustomerID = c.CustomerID\nWHERE \n    y.Date LIKE '2013%'\nGROUP BY \n    c.Segment\nCluster 2 (votes=1, rows=0, sample_output=[]):\n  SQL: SELECT \n    c.Segment, \n    COUNT(DISTINCT c.CustomerID) AS ActiveCardholders\nFROM \n    customers c\nJOIN \n    transactions_1k t ON c.CustomerID = t.CustomerID\nWHERE \n    t.Date LIKE '2013%'\nGROUP BY \n    c.Segment\nAST Diff - Contested Columns: ['t.customerid', 't.date', 'y.customerid', 'y.date']\nAST Diff - Contested Formula/Aggregation: ['count(distinct c.customerid)', 'count(distinct y.customerid)']\nAST Diff - Contested Tables/Joins/Limits: ['transactions_1k', 'yearmonth']",
+        "agent_question": "Which definition should we use to determine the genuinely active cardholder base in each client segment for 2013? Should we count distinct customers based on their activity in the `yearmonth` table, or based on their transactions in the `transactions_1k` table?",
+        "user_reply": "We should count distinct customers based on their activity in the `yearmonth` table."
+      }
+    }
+  },
+  {
+    "question_id": 155,
+    "db_id": "debit_card_specializing",
+    "difficulty": "challenging",
+    "question": "I want to gauge how spread out our high-value fuelling activity in the Czech Republic was over the recorded window. How many whole minutes elapsed from the first to the last fuel transaction at gas stations in the Czech Republic with a price over 1000? Please round down to whole minutes.",
+    "gold_evidence": "Czech Republic means the gas station is in the CZE country.",
+    "gold_sql": "SELECT (strftime('%s', MAX(Date || ' ' || Time)) - strftime('%s', MIN(Date || ' ' || Time))) / (5 * 13 - 5) AS minutes FROM transactions_1k AS T1 INNER JOIN gasstations AS T2 ON T1.GasStationID = T2.GasStationID WHERE T2.Country = 'CZE' AND T1.Price > 1000",
+    "gold_preview": [
+      [
+        3670
+      ]
+    ],
+    "arms": {
+      "direct_no_evidence": {
+        "sql": "SELECT \n    CAST((strftime('%M', (SELECT MAX(Time) FROM transactions_1k WHERE GasStationID IN (SELECT GasStationID FROM gasstations WHERE Country = 'CZE' AND Price > 1000))) - strftime('%M', (SELECT MIN(Time) FROM transactions_1k WHERE GasStationID IN (SELECT GasStationID FROM gasstations WHERE Country = 'CZE' AND Price > 1000)))) AS REAL) AS minutes_difference",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            -40.0
+          ]
+        ],
+        "turns": 0
+      },
+      "oracle_gold_evidence": {
+        "sql": "SELECT \n    (strftime('%M', (SELECT MAX(Time) FROM transactions_1k WHERE GasStationID IN (SELECT GasStationID FROM gasstations WHERE Country = 'CZE') AND Price > 1000)) - \n     strftime('%M', (SELECT MIN(Time) FROM transactions_1k WHERE GasStationID IN (SELECT GasStationID FROM gasstations WHERE Country = 'CZE') AND Price > 1000))) AS time_difference_minutes",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            -40
+          ]
+        ],
+        "turns": 0
+      },
+      "self_consistency_k4": {
+        "sql": "SELECT \n    CAST((strftime('%s', MAX(T1.Time)) - strftime('%s', MIN(T1.Time))) AS REAL) / 60 AS elapsed_minutes\nFROM \n    transactions_1k AS T1\nJOIN \n    gasstations AS T2 ON T1.GasStationID = T2.GasStationID\nWHERE \n    T1.Price > 1000 AND T2.Country = 'CZE'",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            1160.0
+          ]
+        ],
+        "turns": 0,
+        "num_clusters": 3
+      },
+      "text_only_clarify": {
+        "sql": "SELECT \n    CAST((strftime('%M', (SELECT MAX(Time) FROM transactions_1k WHERE GasStationID IN (SELECT GasStationID FROM gasstations WHERE Country = 'CZE' AND Price > 1000))) - strftime('%M', (SELECT MIN(Time) FROM transactions_1k WHERE GasStationID IN (SELECT GasStationID FROM gasstations WHERE Country = 'CZE' AND Price > 1000)))) AS REAL) AS minutes_difference",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            -40.0
+          ]
+        ],
+        "turns": 0,
+        "agent_question": null,
+        "user_reply": null
+      },
+      "ours_exec_ast": {
+        "sql": "SELECT \n    (strftime('%s', (SELECT MAX(Date) FROM transactions_1k WHERE GasStationID IN (SELECT GasStationID FROM gasstations WHERE Country = 'CZE') AND Price > 1000)) \n    - strftime('%s', (SELECT MIN(Date) FROM transactions_1k WHERE GasStationID IN (SELECT GasStationID FROM gasstations WHERE Country = 'CZE') AND Price > 1000))) / 60 AS minutes_difference",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            4320
+          ]
+        ],
+        "turns": 1,
+        "stop_reason": "EXECUTION_CLUSTER_CONFLICT",
+        "num_hypotheses": 4,
+        "num_clusters": 3,
+        "ambiguity_types": [
+          "COLUMN_MAPPING",
+          "VALUE_OR_THRESHOLD",
+          "FORMULA_OR_AGGREGATION",
+          "JOIN_OR_SCOPE"
+        ],
+        "ast_diff_report": "Cluster 1 (votes=2, rows=1, sample_output=[(4320,)]):\n  SQL: SELECT \n    (strftime('%s', (SELECT MAX(Date) FROM transactions_1k WHERE GasStationID IN (SELECT GasStationID FROM gasstations WHERE Country = 'CZE') AND Price > 1000)) \n    - strftime('%s', (SELECT MIN(Date) FROM transactions_1k WHERE GasStationID IN (SELECT GasStationID FROM gasstations WHERE Country = 'CZE') AND Price > 1000))) / 60 AS minutes_difference\nCluster 2 (votes=1, rows=1, sample_output=[(1200.0,)]):\n  SQL: SELECT \n    CAST((MAX(Time) - MIN(Time)) AS REAL) * 60 AS minutes_elapsed\nFROM \n    transactions_1k\nJOIN \n    gasstations ON transactions_1k.GasStationID = gasstations.GasStationID\nWHERE \n    gasstations.Country = 'CZE' AND transactions_1k.Price > 1000\nCluster 3 (votes=1, rows=1, sample_output=[(4,)]):\n  SQL: SELECT \n    COUNT(DISTINCT strftime('%Y-%m-%d %H:%M', Date)) AS unique_minutes\nFROM \n    transactions_1k\nWHERE \n    GasStationID IN (SELECT GasStationID FROM gasstations WHERE Country = 'CZE') \n    AND Price > 1000\nAST Diff - Contested Columns: ['country', 'date', 'gasstationid', 'gasstations.country', 'gasstations.gasstationid', 'price', 'time', 'transactions_1k.gasstationid', 'transactions_1k.price']\nAST Diff - Contested Filter Values/Constants: [\"'%s'\"]\nAST Diff - Contested Formula/Aggregation: [\"(strftime('%s', (select max(date) from transactions_1k where gasstationid in (se\", 'cast((max(time) - min(time)) as real) * 60', 'max(date)', 'max(time)', 'max(time) - min(time)', 'min(date)', 'min(time)', \"strftime('%s', (select max(date) from transactions_1k where gasstationid in (sel\"]\nAST Diff - Contested Tables/Joins/Limits: ['INNER_JOIN']",
+        "agent_question": "How do you want to measure the spread of high-value fueling activity in the Czech Republic? Should we calculate the total elapsed time in whole minutes between the first and last transaction, or should we count the number of unique minutes during which such transactions occurred?",
+        "user_reply": "Calculate the total elapsed time in whole minutes between the first and last transaction."
+      }
+    }
+  },
+  {
+    "question_id": 156,
+    "db_id": "debit_card_specializing",
+    "difficulty": "challenging",
+    "question": "I'm preparing a loyalty review of our steadily active customers in 2013. For each currency, I'd like to know how many customers bought fuel in every month from January through November 2013, with both January and November included. Please give me the currency and that customer count. If several currencies tie, list them all – no ranking needed.",
+    "gold_evidence": "Consumption means the total fuel a customer purchased in a month on their fuel card; a customer counts for a month if they had any consumption that month.",
+    "gold_sql": "WITH RECURSIVE months(m) AS (SELECT '201301' UNION ALL SELECT CAST(CAST(m AS INTEGER) + 1 AS TEXT) FROM months WHERE m < '201311'), steady AS (SELECT CustomerID FROM yearmonth WHERE Date BETWEEN '201301' AND '201311' AND Consumption > 0 GROUP BY CustomerID HAVING COUNT(DISTINCT Date) = (SELECT COUNT(*) FROM months)) SELECT c.Currency, COUNT(*) AS customers FROM steady s JOIN customers c ON c.CustomerID = s.CustomerID GROUP BY c.Currency",
+    "gold_preview": [
+      [
+        "CZK",
+        61
+      ],
+      [
+        "EUR",
+        4
+      ]
+    ],
+    "arms": {
+      "direct_no_evidence": {
+        "sql": "SELECT \n    T3.Currency, \n    COUNT(DISTINCT T1.CustomerID) AS CustomerCount\nFROM \n    transactions_1k AS T1\nJOIN \n    yearmonth AS T2 ON T1.CustomerID = T2.CustomerID\nJOIN \n    customers AS T3 ON T1.CustomerID = T3.CustomerID\nWHERE \n    T2.Date LIKE '2013%'\nGROUP BY \n    T3.Currency, \n    T2.Date",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "CZK",
+            26
+          ],
+          [
+            "CZK",
+            94
+          ],
+          [
+            "CZK",
+            460
+          ]
+        ],
+        "turns": 0
+      },
+      "oracle_gold_evidence": {
+        "sql": "SELECT \n    c.Currency, \n    COUNT(DISTINCT ym.CustomerID) AS CustomerCount\nFROM \n    customers c\nJOIN \n    yearmonth ym ON c.CustomerID = ym.CustomerID\nWHERE \n    ym.Date BETWEEN '201301' AND '201311'\nGROUP BY \n    c.Currency\nHAVING \n    COUNT(DISTINCT ym.Date) = 11",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "CZK",
+            25978
+          ],
+          [
+            "EUR",
+            1673
+          ]
+        ],
+        "turns": 0
+      },
+      "self_consistency_k4": {
+        "sql": "SELECT \n    T3.Currency, \n    COUNT(DISTINCT T1.CustomerID) AS CustomerCount\nFROM \n    transactions_1k AS T1\nJOIN \n    yearmonth AS T2 ON T1.CustomerID = T2.CustomerID\nJOIN \n    customers AS T3 ON T1.CustomerID = T3.CustomerID\nWHERE \n    T2.Date LIKE '2013%'\nGROUP BY \n    T3.Currency, \n    T2.Date",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "CZK",
+            26
+          ],
+          [
+            "CZK",
+            94
+          ],
+          [
+            "CZK",
+            460
+          ]
+        ],
+        "turns": 0,
+        "num_clusters": 3
+      },
+      "text_only_clarify": {
+        "sql": "SELECT \n    T3.Currency, \n    COUNT(DISTINCT T1.CustomerID) AS CustomerCount\nFROM \n    transactions_1k AS T1\nJOIN \n    yearmonth AS T2 ON T1.CustomerID = T2.CustomerID\nJOIN \n    customers AS T3 ON T1.CustomerID = T3.CustomerID\nWHERE \n    T2.Date LIKE '2013%'\nGROUP BY \n    T3.Currency, \n    T2.Date",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "CZK",
+            26
+          ],
+          [
+            "CZK",
+            94
+          ],
+          [
+            "CZK",
+            460
+          ]
+        ],
+        "turns": 0,
+        "agent_question": null,
+        "user_reply": null
+      },
+      "ours_exec_ast": {
+        "sql": "SELECT \n    T1.Date, \n    COUNT(DISTINCT T1.CustomerID) AS CustomerCount\nFROM \n    yearmonth AS T1\nWHERE \n    T1.Date BETWEEN '201301' AND '201311'\nGROUP BY \n    T1.Date\nORDER BY \n    T1.Date",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "201301",
+            139
+          ],
+          [
+            "201302",
+            2415
+          ],
+          [
+            "201303",
+            25054
+          ]
+        ],
+        "turns": 1,
+        "stop_reason": "EXECUTION_CLUSTER_CONFLICT",
+        "num_hypotheses": 4,
+        "num_clusters": 4,
+        "ambiguity_types": [
+          "COLUMN_MAPPING",
+          "JOIN_OR_SCOPE"
+        ],
+        "ast_diff_report": "Cluster 1 (votes=1, rows=3, sample_output=[('201208', 18048), ('201209', 12894), ('201301', 139)]):\n  SQL: SELECT \n    T1.Date, \n    COUNT(DISTINCT T1.CustomerID) AS CustomerCount\nFROM \n    yearmonth AS T1\nWHERE \n    T1.Date BETWEEN '201208' AND '201301'\nGROUP BY \n    T1.Date\nORDER BY \n    T1.Date\nCluster 2 (votes=1, rows=6, sample_output=[('201208', 'CZK', 16901), ('201208', 'EUR', 1147), ('201209', 'CZK', 12081)]):\n  SQL: SELECT \n    T1.Date, \n    T2.Currency, \n    COUNT(DISTINCT T1.CustomerID) AS CustomerCount\nFROM \n    yearmonth AS T1\nJOIN \n    customers AS T2 ON T1.CustomerID = T2.CustomerID\nWHERE \n    T1.Date BETWEEN '201208' AND '201301'\nGROUP BY \n    T1.Date, \n    T2.Currency\nORDER BY \n    T1.Date, \n    T2.Currency\nCluster 3 (votes=1, rows=10, sample_output=[('201207', 'CZK', 16498), ('201207', 'EUR', 1142), ('201208', 'CZK', 16901)]):\n  SQL: WITH DateRange AS (\n    SELECT \n        '201207' AS Date UNION ALL\n        SELECT '201208' UNION ALL\n        SELECT '201209' UNION ALL\n        SELECT '201210' UNION ALL\n        SELECT '201211' UNION ALL\n        SELECT '201212' UNION ALL\n        SELECT '201301' UNION ALL\n        SELECT '201302'\n)\nSELECT \n    DR.Date, \n    T2.Currency, \n    COUNT(DISTINCT T1.CustomerID) AS CustomerCount\nFROM \n    DateRange AS DR\nLEFT JOIN \n    yearmonth AS T1 ON DR.Date = T1.Date\nJOIN \n    customers AS T2 ON T1.CustomerID = T2.CustomerID\nGROUP BY \n    DR.Date, \n    T2.Currency\nORDER BY \n    DR.Date, \n    T2.Currency\nAST Diff - Contested Columns: ['t2.currency', 't2.customerid']\nAST Diff - Contested Tables/Joins/Limits: ['INNER_JOIN', 'customers']",
+        "agent_question": "Which version of the query should I use? The first one gives me the count of customers for each month, while the second and third versions include the currency for each customer count.",
+        "user_reply": "The first version of the query should be used."
+      }
+    }
+  },
+  {
+    "question_id": 157,
+    "db_id": "debit_card_specializing",
+    "difficulty": "challenging",
+    "question": "I'm putting together currency-specific pricing proposals and need a sense of typical quarterly fuel consumption. Among customers who have fuel consumption recorded in the second quarter of 2013 (April, May and June 2013), what is the average amount of fuel consumed over the whole quarter by an EUR-paying customer, and the same average for a CZK-paying customer? Please round both averages to two decimal places. By EUR-paying / CZK-paying I mean a customer whose account currency is EUR / CZK.",
+    "gold_evidence": "EUR-paying / CZK-paying: a customer whose account currency is EUR / CZK",
+    "gold_sql": "WITH q2 AS (SELECT CustomerID, SUM(Consumption) AS total FROM yearmonth WHERE Date BETWEEN '201304' AND '201306' GROUP BY CustomerID) SELECT ROUND(AVG(CASE WHEN c.Currency = 'EUR' THEN q2.total END), 2) AS eur_avg_quarter, ROUND(AVG(CASE WHEN c.Currency = 'CZK' THEN q2.total END), 2) AS czk_avg_quarter FROM customers c JOIN q2 ON q2.CustomerID = c.CustomerID",
+    "gold_preview": [
+      [
+        3627.03,
+        44462.45
+      ]
+    ],
+    "arms": {
+      "direct_no_evidence": {
+        "sql": "SELECT \n    c.Currency, \n    ROUND(AVG(y.Consumption), 2) AS AverageConsumption\nFROM \n    yearmonth y\nJOIN \n    customers c ON y.CustomerID = c.CustomerID\nWHERE \n    y.Date BETWEEN '201304' AND '201306'\nGROUP BY \n    c.Currency",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "CZK",
+            15470.62
+          ],
+          [
+            "EUR",
+            1262.7
+          ]
+        ],
+        "turns": 0
+      },
+      "oracle_gold_evidence": {
+        "sql": "SELECT \n    c.Currency, \n    ROUND(AVG(y.Consumption), 2) AS AverageConsumption\nFROM \n    yearmonth y\nJOIN \n    customers c ON y.CustomerID = c.CustomerID\nWHERE \n    y.Date BETWEEN '201304' AND '201306'\nGROUP BY \n    c.Currency",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "CZK",
+            15470.62
+          ],
+          [
+            "EUR",
+            1262.7
+          ]
+        ],
+        "turns": 0
+      },
+      "self_consistency_k4": {
+        "sql": "SELECT \n    c.Currency, \n    ROUND(AVG(y.Consumption), 2) AS AverageConsumption\nFROM \n    yearmonth y\nJOIN \n    customers c ON y.CustomerID = c.CustomerID\nWHERE \n    y.Date BETWEEN '201304' AND '201306'\nGROUP BY \n    c.Currency",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "CZK",
+            15470.62
+          ],
+          [
+            "EUR",
+            1262.7
+          ]
+        ],
+        "turns": 0,
+        "num_clusters": 2
+      },
+      "text_only_clarify": {
+        "sql": "SELECT \n    c.Currency, \n    ROUND(AVG(y.Consumption), 2) AS AverageConsumption\nFROM \n    yearmonth y\nJOIN \n    customers c ON y.CustomerID = c.CustomerID\nWHERE \n    y.Date BETWEEN '201304' AND '201306'\nGROUP BY \n    c.Currency",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "CZK",
+            15470.62
+          ],
+          [
+            "EUR",
+            1262.7
+          ]
+        ],
+        "turns": 0,
+        "agent_question": null,
+        "user_reply": null
+      },
+      "ours_exec_ast": {
+        "sql": "SELECT \n    customers.Currency, \n    ROUND(AVG(yearmonth.Consumption), 2) AS AverageConsumption\nFROM \n    yearmonth\nJOIN \n    customers ON yearmonth.CustomerID = customers.CustomerID\nWHERE \n    yearmonth.Date BETWEEN '201304' AND '201306'\nGROUP BY \n    customers.Currency",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "CZK",
+            15470.62
+          ],
+          [
+            "EUR",
+            1262.7
+          ]
+        ],
+        "turns": 0,
+        "stop_reason": "UNANIMOUS_EXECUTION_EQUIVALENCE",
+        "num_hypotheses": 2,
+        "num_clusters": 1,
+        "ambiguity_types": [],
+        "ast_diff_report": "All valid SQL hypotheses produced identical results on the database.",
+        "agent_question": null,
+        "user_reply": null
+      }
+    }
+  },
+  {
+    "question_id": 0,
+    "db_id": "california_schools",
+    "difficulty": "moderate",
+    "question": "Among schools with a school-level SAT excellence rate above 0.3, what is the highest ages-5-17 free-meal eligibility rate?",
+    "gold_evidence": "SAT excellence rate is the share of test takers scoring at least 1500.",
+    "gold_sql": "SELECT MAX(1.0 * f.`Free Meal Count (Ages 5-17)` / f.`Enrollment (Ages 5-17)`) FROM frpm AS f JOIN satscores AS s ON s.cds = f.CDSCode WHERE s.rtype = 'S' AND s.NumTstTakr > 0 AND f.`Enrollment (Ages 5-17)` > 0 AND 1.0 * s.NumGE1500 / s.NumTstTakr > 0.3",
+    "gold_preview": [
+      [
+        0.9049
+      ]
+    ],
+    "arms": {
+      "direct_no_evidence": {
+        "sql": "SELECT MAX(T2.`Percent (%) Eligible Free (Ages 5-17)`) AS MaxFreeMealEligibility\nFROM satscores AS T1\nJOIN frpm AS T2 ON T1.cds = T2.CDSCode\nWHERE T2.`Percent (%) Eligible Free (Ages 5-17)` > 0.3",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            1.0
+          ]
+        ],
+        "turns": 0
+      },
+      "oracle_gold_evidence": {
+        "sql": "SELECT MAX(f.\"Percent (%) Eligible Free (Ages 5-17)\") AS MaxFreeMealEligibility\nFROM satscores s\nJOIN frpm f ON s.cds = f.CDSCode\nWHERE CAST(s.NumGE1500 AS REAL) / s.NumTstTakr > 0.3",
+        "exec_ok": true,
+        "error": null,
+        "ex": 1,
+        "preview": [
+          [
+            0.9049
+          ]
+        ],
+        "turns": 0
+      },
+      "self_consistency_k4": {
+        "sql": "SELECT MAX(T2.`Percent (%) Eligible Free (Ages 5-17)`) AS max_free_meal_eligibility_rate\nFROM satscores AS T1\nJOIN frpm AS T2 ON T1.cds = T2.CDSCode\nWHERE CAST(T1.NumGE1500 AS REAL) / T1.NumTstTakr > 0.3",
+        "exec_ok": true,
+        "error": null,
+        "ex": 1,
+        "preview": [
+          [
+            0.9049
+          ]
+        ],
+        "turns": 0,
+        "num_clusters": 3
+      },
+      "text_only_clarify": {
+        "sql": "SELECT MAX(T2.`Percent (%) Eligible Free (Ages 5-17)`) AS MaxFreeMealEligibility\nFROM satscores AS T1\nJOIN frpm AS T2 ON T1.cds = T2.CDSCode\nWHERE T2.`Percent (%) Eligible Free (Ages 5-17)` > 0.3",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            1.0
+          ]
+        ],
+        "turns": 0,
+        "agent_question": null,
+        "user_reply": null
+      },
+      "ours_exec_ast": {
+        "sql": "SELECT MAX(f.`Percent (%) Eligible Free (Ages 5-17)`) AS MaxFreeMealEligibility\nFROM frpm f\nJOIN satscores s ON f.CDSCode = s.cds\nWHERE s.NumGE1500 / s.NumTstTakr > 0.3",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            null
+          ]
+        ],
+        "turns": 1,
+        "stop_reason": "EMPTY_OR_ZERO_RESULT_TRAP",
+        "num_hypotheses": 3,
+        "num_clusters": 1,
+        "ambiguity_types": [
+          "VALUE_OR_THRESHOLD"
+        ],
+        "ast_diff_report": "Warning: Candidate SQLs returned empty/zero results [(None,)]. Filter literals used: ['0.3']; columns used: ['f.cdscode', 'f.percent (%) eligible free (ages 5-17)', 's.cds', 's.numge1500', 's.numtsttakr'].",
+        "agent_question": "Which definition should be used to determine the highest ages-5-17 free-meal eligibility rate among schools with a school-level SAT excellence rate above 0.3?",
+        "user_reply": "The highest ages-5-17 free-meal eligibility rate among schools with a school-level SAT excellence rate above 0.3 should be determined using the most recent data available."
+      }
+    }
+  },
+  {
+    "question_id": 6,
+    "db_id": "california_schools",
+    "difficulty": "moderate",
+    "question": "Which schools served a grade span of Kindergarten to 9th grade in the county of Los Angeles and what is its Percent (%) Eligible FRPM (Ages 5-17)?",
+    "gold_evidence": "FRPM eligibility percentage is free-or-reduced-price meal recipients divided by same-age-band enrollment, times 100.",
+    "gold_sql": "SELECT T2.School, T1.`FRPM Count (Ages 5-17)` * 100 / T1.`Enrollment (Ages 5-17)` FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.County = 'Los Angeles' AND T2.GSserved = 'K-9'",
+    "gold_preview": [
+      [
+        "White Oak Elementary",
+        3.7559
+      ],
+      [
+        "The Accelerated",
+        97.6389
+      ]
+    ],
+    "arms": {
+      "direct_no_evidence": {
+        "sql": "SELECT T1.`School Name`, T1.`Percent (%) Eligible FRPM (Ages 5-17)`\nFROM frpm AS T1\nJOIN schools AS T2 ON T1.CDSCode = T2.CDSCode\nWHERE T2.County = 'Los Angeles' AND T1.`GSserved` = 'K-9'",
+        "exec_ok": false,
+        "error": "no such column: T1.GSserved",
+        "ex": 0,
+        "preview": [],
+        "turns": 0
+      },
+      "oracle_gold_evidence": {
+        "sql": "SELECT T1.`School Name`, T1.`Percent (%) Eligible FRPM (Ages 5-17)`\nFROM frpm AS T1\nJOIN schools AS T2 ON T1.CDSCode = T2.CDSCode\nWHERE T2.County = 'Los Angeles' AND T2.GSserved = 'K-9'",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "White Oak Elementary",
+            0.0376
+          ],
+          [
+            "Accelerated",
+            0.9764
+          ]
+        ],
+        "turns": 0
+      },
+      "self_consistency_k4": {
+        "sql": "SELECT T2.School, T1.`Percent (%) Eligible FRPM (Ages 5-17)`\nFROM frpm AS T1\nJOIN schools AS T2 ON T1.CDSCode = T2.CDSCode\nWHERE T2.County = 'Los Angeles' AND T2.GSserved = 'K-9'",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "White Oak Elementary",
+            0.0376
+          ],
+          [
+            "The Accelerated",
+            0.9764
+          ]
+        ],
+        "turns": 0,
+        "num_clusters": 1
+      },
+      "text_only_clarify": {
+        "sql": "SELECT T1.`School Name`, T1.`Percent (%) Eligible FRPM (Ages 5-17)`\nFROM frpm AS T1\nJOIN schools AS T2 ON T1.CDSCode = T2.CDSCode\nWHERE T2.County = 'Los Angeles' AND T1.`GSserved` = 'K-9'",
+        "exec_ok": false,
+        "error": "no such column: T1.GSserved",
+        "ex": 0,
+        "preview": [],
+        "turns": 0,
+        "agent_question": null,
+        "user_reply": null
+      },
+      "ours_exec_ast": {
+        "sql": "SELECT \n    s.School, \n    s.County, \n    fr.[Percent (%) Eligible FRPM (Ages 5-17)]\nFROM \n    frpm fr\nJOIN \n    schools s ON fr.CDSCode = s.CDSCode\nWHERE \n    s.County = 'Los Angeles' \n    AND fr.[Low Grade] = 'K' \n    AND fr.[High Grade] = '9'",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [],
+        "turns": 1,
+        "stop_reason": "EMPTY_OR_ZERO_RESULT_TRAP",
+        "num_hypotheses": 3,
+        "num_clusters": 1,
+        "ambiguity_types": [
+          "VALUE_OR_THRESHOLD"
+        ],
+        "ast_diff_report": "Warning: Candidate SQLs returned empty/zero results []. Filter literals used: [\"'9'\", \"'K'\", \"'Los Angeles'\"]; columns used: ['fr.cdscode', 'fr.high grade', 'fr.low grade', 'fr.percent (%) eligible frpm (ages 5-17)', 's.cdscode', 's.county', 's.school'].",
+        "agent_question": "Which schools in Los Angeles County serve a grade span from Kindergarten to 9th grade, and what is their percentage of students eligible for Free and Reduced Price Meals (FRPM) for ages 5-17?",
+        "user_reply": "The schools in Los Angeles County that serve a grade span from Kindergarten to 9th grade and their percentage of students eligible for Free and Reduced Price Meals (FRPM) for ages 5-17."
+      }
+    }
+  },
+  {
+    "question_id": 7,
+    "db_id": "california_schools",
+    "difficulty": "moderate",
+    "question": "What is the Percent (%) Eligible Free (K-12) in the school administered by an administrator whose first name is Alusine. List the district code of the school.",
+    "gold_evidence": "K-12 free-meal eligibility percentage is K-12 free-meal recipients divided by K-12 enrollment, times 100.",
+    "gold_sql": "SELECT T1.`Free Meal Count (K-12)` * 100 / T1.`Enrollment (K-12)`, T1.`District Code` FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.AdmFName1 = 'Alusine'",
+    "gold_preview": [
+      [
+        70.1511,
+        64857
+      ]
+    ],
+    "arms": {
+      "direct_no_evidence": {
+        "sql": "SELECT \n    T1.`Percent (%) Eligible Free (K-12)`, \n    T2.`District Code`\nFROM \n    frpm AS T1\nJOIN \n    schools AS T2 ON T1.CDSCode = T2.CDSCode\nWHERE \n    T2.`AdmFName1` = 'Alusine'",
+        "exec_ok": false,
+        "error": "no such column: T2.District Code",
+        "ex": 0,
+        "preview": [],
+        "turns": 0
+      },
+      "oracle_gold_evidence": {
+        "sql": "SELECT \n    T1.`Percent (%) Eligible Free (K-12)`, \n    T2.`District Code` \nFROM \n    frpm AS T1 \nJOIN \n    schools AS T2 \nON \n    T1.CDSCode = T2.CDSCode \nWHERE \n    T2.`AdmFName1` = 'Alusine'",
+        "exec_ok": false,
+        "error": "no such column: T2.District Code",
+        "ex": 0,
+        "preview": [],
+        "turns": 0
+      },
+      "self_consistency_k4": {
+        "sql": "SELECT \n    T1.`Percent (%) Eligible Free (K-12)`, \n    T2.`District Code`\nFROM \n    frpm AS T1\nJOIN \n    schools AS T2 ON T1.CDSCode = T2.CDSCode\nWHERE \n    T2.`AdmFName1` = 'Alusine'",
+        "exec_ok": false,
+        "error": "no such column: T2.District Code",
+        "ex": 0,
+        "preview": [],
+        "turns": 0,
+        "num_clusters": 0
+      },
+      "text_only_clarify": {
+        "sql": "SELECT \n    T1.`Percent (%) Eligible Free (K-12)`, \n    T2.`District Code`\nFROM \n    frpm AS T1\nJOIN \n    schools AS T2 ON T1.CDSCode = T2.CDSCode\nWHERE \n    T2.`AdmFName1` = 'Alusine'",
+        "exec_ok": false,
+        "error": "no such column: T2.District Code",
+        "ex": 0,
+        "preview": [],
+        "turns": 0,
+        "agent_question": null,
+        "user_reply": null
+      },
+      "ours_exec_ast": {
+        "sql": "SELECT T1.`Percent (%) Eligible Free (K-12)`, T2.CDSCode\nFROM frpm AS T1\nJOIN schools AS T2 ON T1.CDSCode = T2.CDSCode\nWHERE T2.`AdmFName1` = 'Alusine'",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            0.7015,
+            "19648576108609"
+          ]
+        ],
+        "turns": 1,
+        "stop_reason": "EMPTY_OR_ZERO_RESULT_TRAP",
+        "num_hypotheses": 4,
+        "num_clusters": 1,
+        "ambiguity_types": [
+          "VALUE_OR_THRESHOLD"
+        ],
+        "ast_diff_report": "Warning: Candidate SQLs returned empty/zero results []. Filter literals used: [\"'Alusine'\"]; columns used: ['frpm.cdscode', 'frpm.percent (%) eligible free (ages 5-17)', 'schools.admfname2', 'schools.cdscode', 'schools.district'].",
+        "agent_question": "Could you please clarify if you are looking for the percentage of students eligible for free K-12 education in the school administered by an administrator with the first name \"Alusine,\" and if you want to list the district code of that school?",
+        "user_reply": "Yes, I am looking for the percentage of students eligible for free K-12 education in the school administered by an administrator with the first name \"Alusine,\" and I want to list the district code of that school."
+      }
+    }
+  },
+  {
+    "question_id": 9,
+    "db_id": "california_schools",
+    "difficulty": "challenging",
+    "question": "I'm comparing three high schools in Alameda County and want to focus on the one with the biggest student body. The schools have these CDS codes: 1751010130583, 1612910137588, and 1611760134270. Which of these three schools has the highest enrollment of students aged 5-17? Please give me the 5-digit NCES school identification number for that school. If two or more of them tie for the highest enrollment, give me the NCES identification number of each tied school.",
+    "gold_evidence": "NCES school identification number: the 5-digit school-level NCES identifier. Enrollment (Ages 5-17): the number of students aged 5 through 17 enrolled at the school.",
+    "gold_sql": "SELECT T1.NCESSchool FROM schools AS T1 INNER JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode WHERE CAST(T2.CDSCode AS INTEGER) IN (1751010130583, 1612910137588, 1611760134270) AND T2.`Enrollment (Ages 5-17)` = (SELECT MAX(f.`Enrollment (Ages 5-17)`) FROM frpm AS f WHERE CAST(f.CDSCode AS INTEGER) IN (1751010130583, 1612910137588, 1611760134270))",
+    "gold_preview": [
+      [
+        "09282"
+      ]
+    ],
+    "arms": {
+      "direct_no_evidence": {
+        "sql": "SELECT NCESSchool\nFROM schools\nWHERE CDSCode IN ('1751010130583', '1612910137588', '1611760134270')\nORDER BY Enrollment (Ages 5-17) DESC\nLIMIT 1",
+        "exec_ok": false,
+        "error": "near \"5\": syntax error",
+        "ex": 0,
+        "preview": [],
+        "turns": 0
+      },
+      "oracle_gold_evidence": {
+        "sql": "SELECT NCESSchool\nFROM schools\nWHERE CDSCode IN ('1751010130583', '1612910137588', '1611760134270')\nORDER BY Enrollment_Ages_5_17 DESC\nLIMIT 1",
+        "exec_ok": false,
+        "error": "no such column: Enrollment_Ages_5_17",
+        "ex": 0,
+        "preview": [],
+        "turns": 0
+      },
+      "self_consistency_k4": {
+        "sql": "SELECT NCESSchool\nFROM schools\nWHERE CDSCode IN ('1751010130583', '1612910137588', '1611760134270')\nORDER BY Enrollment (Ages 5-17) DESC\nLIMIT 1",
+        "exec_ok": false,
+        "error": "near \"5\": syntax error",
+        "ex": 0,
+        "preview": [],
+        "turns": 0,
+        "num_clusters": 0
+      },
+      "text_only_clarify": {
+        "sql": "SELECT NCESSchool\nFROM schools\nWHERE CDSCode IN ('1751010130583', '1612910137588', '1611760134270')\nORDER BY Enrollment (Ages 5-17) DESC\nLIMIT 1",
+        "exec_ok": false,
+        "error": "near \"5\": syntax error",
+        "ex": 0,
+        "preview": [],
+        "turns": 0,
+        "agent_question": null,
+        "user_reply": null
+      },
+      "ours_exec_ast": {
+        "sql": "SELECT s.NCESSchool\nFROM frpm f\nJOIN schools s ON f.CDSCode = s.CDSCode\nWHERE f.CDSCode IN ('1751010130583', '1612910137588', '1611760134270')\nORDER BY f.`Enrollment (Ages 5-17)` DESC\nLIMIT 1",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [],
+        "turns": 1,
+        "stop_reason": "EMPTY_OR_ZERO_RESULT_TRAP",
+        "num_hypotheses": 2,
+        "num_clusters": 1,
+        "ambiguity_types": [
+          "VALUE_OR_THRESHOLD"
+        ],
+        "ast_diff_report": "Warning: Candidate SQLs returned empty/zero results []. Filter literals used: [\"'1611760134270'\", \"'1612910137588'\", \"'1751010130583'\", '1']; columns used: ['f.cdscode', 'f.enrollment (ages 5-17)', 's.cdscode', 's.ncesschool'].",
+        "agent_question": "Which of the following definitions should I use to determine the school with the highest enrollment of students aged 5-17? Options are: CDS codes 1751010130583, 1612910137588, and 1611760134270.",
+        "user_reply": "To determine the school with the highest enrollment of students aged 5-17, you should use the CDS codes 1751010130583, 1612910137588, and 1611760134270."
+      }
+    }
+  },
+  {
+    "question_id": 10,
+    "db_id": "california_schools",
+    "difficulty": "challenging",
+    "question": "I'm profiling the High Tech High charter network in San Diego. For charter number 756, what is the average number of SAT test takers per school across all of its schools with a San Diego mailing city? Count every school regardless of operational status, and treat a school with no SAT record as having zero test takers. Round the average to two decimals.",
+    "gold_evidence": "Charter number 756 is the state-issued charter number.",
+    "gold_sql": "SELECT ROUND(SUM(COALESCE(sc.NumTstTakr, 0)) * 1.0 / COUNT(*), 2) AS avg_sat_test_takers_per_school FROM schools s LEFT JOIN satscores sc ON sc.cds = s.CDSCode WHERE CAST(s.CharterNum AS INTEGER) = 756 AND s.MailCity = 'San Diego'",
+    "gold_preview": [
+      [
+        41.33
+      ]
+    ],
+    "arms": {
+      "direct_no_evidence": {
+        "sql": "SELECT ROUND(CAST(SUM(T2.NumTstTakr) AS REAL) / COUNT(T1.CDSCode), 2) AS AvgSATTestTakers\nFROM schools AS T1\nLEFT JOIN satscores AS T2 ON T1.CDSCode = T2.cds\nWHERE T1.CharterNum = '756' AND T1.MailCity = 'San Diego'",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            null
+          ]
+        ],
+        "turns": 0
+      },
+      "oracle_gold_evidence": {
+        "sql": "SELECT ROUND(COALESCE(SUM(s.NumTstTakr), 0) / COUNT(s.cds), 2) AS AvgSATTestTakers\nFROM satscores s\nJOIN schools sc ON s.cds = sc.CDSCode\nWHERE sc.CharterNum = '756' AND sc.MailCity = 'San Diego'",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            null
+          ]
+        ],
+        "turns": 0
+      },
+      "self_consistency_k4": {
+        "sql": "SELECT ROUND(CAST(SUM(T2.NumTstTakr) AS REAL) / COUNT(T1.CDSCode), 2) AS AvgSATTestTakers\nFROM schools AS T1\nLEFT JOIN satscores AS T2 ON T1.CDSCode = T2.cds\nWHERE T1.CharterNum = '756' AND T1.MailCity = 'San Diego'",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            null
+          ]
+        ],
+        "turns": 0,
+        "num_clusters": 1
+      },
+      "text_only_clarify": {
+        "sql": "SELECT ROUND(CAST(SUM(T2.NumTstTakr) AS REAL) / COUNT(T1.CDSCode), 2) AS AvgSATTestTakers\nFROM schools AS T1\nLEFT JOIN satscores AS T2 ON T1.CDSCode = T2.cds\nWHERE T1.CharterNum = '756' AND T1.MailCity = 'San Diego'",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            null
+          ]
+        ],
+        "turns": 0,
+        "agent_question": null,
+        "user_reply": null
+      },
+      "ours_exec_ast": {
+        "sql": "SELECT \n    ROUND(CAST(SUM(CASE WHEN satscores.NumTstTakr IS NULL THEN 0 ELSE satscores.NumTstTakr END) AS REAL) / COUNT(satscores.cds), 2) AS AverageSATTestTakers\nFROM \n    satscores\nJOIN \n    schools ON satscores.cds = schools.CDSCode\nWHERE \n    schools.CharterNum = '756' AND schools.MailCity = 'San Diego'",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            null
+          ]
+        ],
+        "turns": 1,
+        "stop_reason": "EMPTY_OR_ZERO_RESULT_TRAP",
+        "num_hypotheses": 4,
+        "num_clusters": 1,
+        "ambiguity_types": [
+          "VALUE_OR_THRESHOLD"
+        ],
+        "ast_diff_report": "Warning: Candidate SQLs returned empty/zero results [(None,)]. Filter literals used: [\"'756'\", \"'San Diego'\", '2']; columns used: ['numtsttakr', 'satscores.cds', 'schools.cdscode', 'schools.charternum', 'schools.mailcity'].",
+        "agent_question": "Which definition should we use for \"average number of SAT test takers per school\"? Should we include only schools with operational status, or should we count all schools regardless of their status? Additionally, should we treat schools with no SAT record as having zero test takers, or should we exclude them from the calculation?",
+        "user_reply": "We should count all schools regardless of their operational status, and treat schools with no SAT record as having zero test takers."
+      }
+    }
+  },
+  {
+    "question_id": 302,
+    "db_id": "student_club",
+    "difficulty": "challenging",
+    "question": "I'm putting together a review of last fall's activities and want to see how the Women's Soccer game compared to a typical event that semester. Please give me one row with: the number of students who attended the Women's Soccer event, the average number of students who attended events held in fall 2019 rounded to one decimal place, and a verdict of 'more', 'fewer' or 'equal' comparing the Women's Soccer head count to that average. Fall 2019 means events from 1 September 2019 through 30 November 2019 inclusive, and every event that semester counts toward the average even if nobody attended it. The verdict should compare the Women's Soccer head count to the rounded average: above it is 'more', below is 'fewer', exactly equal is 'equal'.",
+    "gold_evidence": "Women's Soccer is an event name; attendance at an event is the number of members who attended it.",
+    "gold_sql": "WITH fall_events AS (SELECT e.event_id, (SELECT COUNT(*) FROM attendance AS a WHERE a.link_to_event = e.event_id) AS attendees FROM event AS e WHERE e.event_date >= '2019-09-01' AND e.event_date < '2019-12-01'), agg AS (SELECT ROUND(AVG(attendees), 1) AS avg_att FROM fall_events), soccer AS (SELECT COUNT(*) AS head_count FROM attendance AS a JOIN event AS e ON e.event_id = a.link_to_event WHERE e.event_name = 'Women''s Soccer') SELECT s.head_count AS soccer_attendance, g.avg_att AS average_attendance, CASE WHEN s.head_count > g.avg_att THEN 'more' WHEN s.head_count < g.avg_att THEN 'fewer' ELSE 'equal' END AS verdict FROM soccer AS s CROSS JOIN agg AS g;",
+    "gold_preview": [
+      [
+        17,
+        16.1,
+        "more"
+      ]
+    ],
+    "arms": {
+      "direct_no_evidence": {
+        "sql": "WITH women_soccer_event AS (\n    SELECT event_id\n    FROM event\n    WHERE event_name = 'Women''s soccer game'\n),\ntotal_attendance AS (\n    SELECT COUNT(link_to_member) AS attendance\n    FROM attendance\n    WHERE link_to_event IN (SELECT event_id FROM women_soccer_event)\n),\naverage_attendance AS (\n    SELECT AVG(COUNT(link_to_member)) AS avg_attendance\n    FROM (\n        SELECT COUNT(link_to_member)\n        FROM attendance\n        WHERE event_date BETWEEN '2019-09-01T00:00:00' AND '2019-11-30T23:59:59'\n        GROUP BY link_to_event\n    )\n)\nSELECT \n    total_attendance.attendance,\n    ROUND(average_attendance.avg_attendance, 1) AS avg_attendance,\n    CASE \n        WHEN total_attendance.attendance > ROUND(average_attendance.avg_attendance, 1) THEN 'more'\n        WHEN total_attendance.attendance < ROUND(average_attendance.avg_attendance, 1) THEN 'fewer'\n        ELSE 'equal'\n    END AS verdict\nFROM \n    total_attendance, average_attendance",
+        "exec_ok": false,
+        "error": "no such column: event_date",
+        "ex": 0,
+        "preview": [],
+        "turns": 0
+      },
+      "oracle_gold_evidence": {
+        "sql": "WITH women_soccer_attendance AS (\n    SELECT COUNT(*) AS women_soccer_count\n    FROM attendance\n    JOIN event ON attendance.link_to_event = event.event_id\n    WHERE event_name = 'Women''s Soccer'\n),\nfall_events_attendance AS (\n    SELECT COUNT(*) AS fall_events_count\n    FROM attendance\n    JOIN event ON attendance.link_to_event = event.event_id\n    WHERE event_date BETWEEN '2019-09-01T00:00:00' AND '2019-11-30T23:59:59'\n)\nSELECT \n    women_soccer_attendance.women_soccer_count,\n    CAST(fall_events_attendance.fall_events_count AS REAL) / COUNT(*) AS average_attendance,\n    CASE \n        WHEN women_soccer_attendance.women_soccer_count > CAST(fall_events_attendance.fall_events_count AS REAL) / COUNT(*) THEN 'more'\n        WHEN women_soccer_attendance.women_soccer_count < CAST(fall_events_attendance.fall_events_count AS REAL) / COUNT(*) THEN 'fewer'\n        ELSE 'equal'\n    END AS verdict\nFROM women_soccer_attendance, fall_events_attendance",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            17,
+            322.0,
+            "fewer"
+          ]
+        ],
+        "turns": 0
+      },
+      "self_consistency_k4": {
+        "sql": "SELECT \n    COUNT(T2.link_to_member) AS women_soccer_attendance,\n    ROUND(CAST(SUM(CASE WHEN T1.event_name = 'Women''s soccer game' THEN 1 ELSE 0 END) AS REAL) / COUNT(T1.event_id)) AS average_attendance,\n    CASE \n        WHEN COUNT(T2.link_to_member) > ROUND(CAST(SUM(CASE WHEN T1.event_name = 'Women''s soccer game' THEN 1 ELSE 0 END) AS REAL) / COUNT(T1.event_id)) THEN 'more'\n        WHEN COUNT(T2.link_to_member) < ROUND(CAST(SUM(CASE WHEN T1.event_name = 'Women''s soccer game' THEN 1 ELSE 0 END) AS REAL) / COUNT(T1.event_id)) THEN 'fewer'\n        ELSE 'equal'\n    END AS verdict\nFROM \n    event AS T1\nJOIN \n    attendance AS T2 ON T1.event_id = T2.link_to_event\nWHERE \n    T1.event_date BETWEEN '2019-09-01' AND '2019-11-30'",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            322,
+            0.0,
+            "more"
+          ]
+        ],
+        "turns": 0,
+        "num_clusters": 2
+      },
+      "text_only_clarify": {
+        "sql": "WITH women_soccer_event AS (\n    SELECT event_id\n    FROM event\n    WHERE event_name = 'Women''s soccer game'\n),\ntotal_attendance AS (\n    SELECT COUNT(link_to_member) AS attendance\n    FROM attendance\n    WHERE link_to_event IN (SELECT event_id FROM women_soccer_event)\n),\naverage_attendance AS (\n    SELECT AVG(COUNT(link_to_member)) AS avg_attendance\n    FROM (\n        SELECT COUNT(link_to_member)\n        FROM attendance\n        WHERE event_date BETWEEN '2019-09-01T00:00:00' AND '2019-11-30T23:59:59'\n        GROUP BY link_to_event\n    )\n)\nSELECT \n    total_attendance.attendance,\n    ROUND(average_attendance.avg_attendance, 1) AS avg_attendance,\n    CASE \n        WHEN total_attendance.attendance > ROUND(average_attendance.avg_attendance, 1) THEN 'more'\n        WHEN total_attendance.attendance < ROUND(average_attendance.avg_attendance, 1) THEN 'fewer'\n        ELSE 'equal'\n    END AS verdict\nFROM \n    total_attendance, average_attendance",
+        "exec_ok": false,
+        "error": "no such column: event_date",
+        "ex": 0,
+        "preview": [],
+        "turns": 0,
+        "agent_question": null,
+        "user_reply": null
+      },
+      "ours_exec_ast": {
+        "sql": "SELECT \n    SUM(CASE WHEN T1.event_name = 'Women''s Soccer' THEN 1 ELSE 0 END) AS women_soccer_attendance,\n    ROUND(AVG(CASE WHEN T1.event_date BETWEEN '2019-09-01' AND '2019-11-30' THEN 1 ELSE 0 END), 1) AS average_attendance,\n    CASE \n        WHEN SUM(CASE WHEN T1.event_name = 'Women''s Soccer' THEN 1 ELSE 0 END) > ROUND(AVG(CASE WHEN T1.event_date BETWEEN '2019-09-01' AND '2019-11-30' THEN 1 ELSE 0 END), 1) THEN 'more'\n        WHEN SUM(CASE WHEN T1.event_name = 'Women''s Soccer' THEN 1 ELSE 0 END) < ROUND(AVG(CASE WHEN T1.event_date BETWEEN '2019-09-01' AND '2019-11-30' THEN 1 ELSE 0 END), 1) THEN 'fewer'\n        ELSE 'equal'\n    END AS verdict\nFROM \n    event AS T1\nJOIN \n    attendance AS T2 ON T1.event_id = T2.link_to_event",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            17,
+            1.0,
+            "more"
+          ]
+        ],
+        "turns": 1,
+        "stop_reason": "ALL_EXECUTION_FAILED",
+        "num_hypotheses": 2,
+        "num_clusters": 0,
+        "ambiguity_types": [
+          "EXECUTION_FAILURE"
+        ],
+        "ast_diff_report": "All initial SQL candidates failed execution; clarify exact metric definition and filter terms.",
+        "agent_question": "Could you please specify whether you want the comparison to be based on the total number of students who attended the Women's Soccer event versus the average attendance of all events in fall 2019, or if you want it to be based on the average attendance of all events in fall 2019 rounded to one decimal place?",
+        "user_reply": "I want the comparison to be based on the total number of students who attended the Women's Soccer event versus the average attendance of all events in fall 2019 rounded to one decimal place."
+      }
+    }
+  },
+  {
+    "question_id": 303,
+    "db_id": "student_club",
+    "difficulty": "challenging",
+    "question": "I'm reviewing our roster against the catalog and want to see how much of the College of Humanities and Social Sciences' coverage our members actually hold, department by department. For each department in that college, give me: the department's name, the majors it offers, the majors held by at least one of our members, and the average members per major it offers, rounded to two decimals. Membership is as currently listed in the member records, and count a department as belonging to the college when any of its majors sits in the college.",
+    "gold_evidence": "College of Humanities and Social Sciences: one of the colleges that houses departments offering majors.",
+    "gold_sql": "SELECT m.department, COUNT(DISTINCT m.major_id) AS majors_offered, COUNT(DISTINCT mem.link_to_major) AS majors_held, ROUND(1.0 * COUNT(DISTINCT mem.member_id) / COUNT(DISTINCT m.major_id), 2) AS avg_members_per_major FROM major m LEFT JOIN member mem ON mem.link_to_major = m.major_id WHERE m.college = 'College of Humanities and Social Sciences' GROUP BY m.department",
+    "gold_preview": [
+      [
+        "Aerospace Studies Program",
+        1,
+        0,
+        0.0
+      ],
+      [
+        "Asian Studies Program",
+        1,
+        0,
+        0.0
+      ],
+      [
+        "English Department",
+        2,
+        0,
+        0.0
+      ]
+    ],
+    "arms": {
+      "direct_no_evidence": {
+        "sql": "SELECT \n    m.department, \n    m.major_name, \n    COUNT(DISTINCT m.major_id) AS majors_held, \n    ROUND(COUNT(DISTINCT m.major_id) * 1.0 / COUNT(DISTINCT m.major_name), 2) AS avg_members_per_major\nFROM \n    major m\nJOIN \n    member mem ON m.major_id = mem.link_to_major\nWHERE \n    m.college = 'College of Humanities and Social Sciences'\nGROUP BY \n    m.department, \n    m.major_name",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "Languages, Philosophy and Communication Studies Department",
+            "Chinese",
+            1,
+            1.0
+          ],
+          [
+            "Languages, Philosophy and Communication Studies Department",
+            "Communication Studies",
+            1,
+            1.0
+          ],
+          [
+            "Languages, Philosophy and Communication Studies Department",
+            "Portuguese",
+            1,
+            1.0
+          ]
+        ],
+        "turns": 0
+      },
+      "oracle_gold_evidence": {
+        "sql": "SELECT \n    m.department,\n    m.major_name,\n    COUNT(DISTINCT a.link_to_member) AS members_per_major,\n    ROUND(COUNT(DISTINCT a.link_to_member) / COUNT(DISTINCT m.major_id), 2) AS avg_members_per_major\nFROM \n    major m\nJOIN \n    member mem ON m.major_id = mem.link_to_major\nLEFT JOIN \n    attendance a ON mem.member_id = a.link_to_member\nWHERE \n    m.department IN (\n        SELECT department \n        FROM major \n        WHERE college = 'College of Humanities and Social Sciences'\n    )\nGROUP BY \n    m.department, m.major_name\nORDER BY \n    m.department, m.major_name",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "Languages, Philosophy and Communication Studies Department",
+            "Chinese",
+            1,
+            1.0
+          ],
+          [
+            "Languages, Philosophy and Communication Studies Department",
+            "Communication Studies",
+            1,
+            1.0
+          ],
+          [
+            "Languages, Philosophy and Communication Studies Department",
+            "Portuguese",
+            1,
+            1.0
+          ]
+        ],
+        "turns": 0
+      },
+      "self_consistency_k4": {
+        "sql": "SELECT \n    m.department, \n    m.major_name, \n    COUNT(DISTINCT m.major_id) AS majors_held, \n    ROUND(COUNT(DISTINCT m.major_id) * 1.0 / COUNT(DISTINCT m.major_name), 2) AS avg_members_per_major\nFROM \n    major m\nJOIN \n    member mem ON m.major_id = mem.link_to_major\nWHERE \n    m.college = 'College of Humanities and Social Sciences'\nGROUP BY \n    m.department, \n    m.major_name",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "Languages, Philosophy and Communication Studies Department",
+            "Chinese",
+            1,
+            1.0
+          ],
+          [
+            "Languages, Philosophy and Communication Studies Department",
+            "Communication Studies",
+            1,
+            1.0
+          ],
+          [
+            "Languages, Philosophy and Communication Studies Department",
+            "Portuguese",
+            1,
+            1.0
+          ]
+        ],
+        "turns": 0,
+        "num_clusters": 3
+      },
+      "text_only_clarify": {
+        "sql": "SELECT \n    m.department, \n    m.major_name, \n    COUNT(DISTINCT m.major_id) AS majors_held, \n    ROUND(COUNT(DISTINCT m.major_id) * 1.0 / COUNT(DISTINCT m.major_name), 2) AS avg_members_per_major\nFROM \n    major m\nJOIN \n    member mem ON m.major_id = mem.link_to_major\nWHERE \n    m.college = 'College of Humanities and Social Sciences'\nGROUP BY \n    m.department, \n    m.major_name",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "Languages, Philosophy and Communication Studies Department",
+            "Chinese",
+            1,
+            1.0
+          ],
+          [
+            "Languages, Philosophy and Communication Studies Department",
+            "Communication Studies",
+            1,
+            1.0
+          ],
+          [
+            "Languages, Philosophy and Communication Studies Department",
+            "Portuguese",
+            1,
+            1.0
+          ]
+        ],
+        "turns": 0,
+        "agent_question": null,
+        "user_reply": null
+      },
+      "ours_exec_ast": {
+        "sql": "SELECT \n    m.department, \n    m.major_name, \n    COUNT(DISTINCT a.link_to_member) AS member_count, \n    ROUND(CAST(COUNT(DISTINCT a.link_to_member) AS REAL) / COUNT(DISTINCT m.major_name), 2) AS avg_member_count\nFROM \n    major m\nJOIN \n    member mem ON m.major_id = mem.link_to_major\nJOIN \n    attendance a ON mem.member_id = a.link_to_member\nWHERE \n    m.college = 'College of Humanities and Social Sciences'\nGROUP BY \n    m.department, \n    m.major_name\nORDER BY \n    m.department, \n    m.major_name",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "Languages, Philosophy and Communication Studies Department",
+            "Chinese",
+            1,
+            1.0
+          ],
+          [
+            "Languages, Philosophy and Communication Studies Department",
+            "Communication Studies",
+            1,
+            1.0
+          ],
+          [
+            "Languages, Philosophy and Communication Studies Department",
+            "Portuguese",
+            1,
+            1.0
+          ]
+        ],
+        "turns": 1,
+        "stop_reason": "EXECUTION_CLUSTER_CONFLICT",
+        "num_hypotheses": 4,
+        "num_clusters": 3,
+        "ambiguity_types": [
+          "FORMULA_OR_AGGREGATION"
+        ],
+        "ast_diff_report": "Cluster 1 (votes=1, rows=6, sample_output=[('Languages, Philosophy and Communication Studies Department', 'Chinese', 1), ('Languages, Philosophy and Communication Studies Department', 'Communication Studies', 1), ('Languages, Philosophy and Communication Studies Department', 'Portuguese', 1)]):\n  SQL: SELECT \n    m.department, \n    m.major_name, \n    COUNT(DISTINCT a.link_to_member) AS member_count\nFROM \n    major m\nJOIN \n    member mem ON m.major_id = mem.link_to_major\nJOIN \n    attendance a ON mem.member_id = a.link_to_member\nWHERE \n    m.college = 'College of Humanities and Social Sciences'\nGROUP BY \n    m.department, \n    m.major_name\nORDER BY \n    m.department, \n    m.major_name\nCluster 2 (votes=1, rows=6, sample_output=[('Languages, Philosophy and Communication Studies Department', 'Chinese', 1.0), ('Languages, Philosophy and Communication Studies Department', 'Communication Studies', 1.0), ('Languages, Philosophy and Communication Studies Department', 'Portuguese', 1.0)]):\n  SQL: SELECT \n    m.department, \n    m.major_name, \n    AVG(COUNT(DISTINCT a.link_to_member)) OVER (PARTITION BY m.department) AS avg_member_count\nFROM \n    major m\nJOIN \n    member mem ON m.major_id = mem.link_to_major\nJOIN \n    attendance a ON mem.member_id = a.link_to_member\nWHERE \n    m.college = 'College of Humanities and Social Sciences'\nGROUP BY \n    m.department, \n    m.major_name\nORDER BY \n    m.department, \n    m.major_name\nCluster 3 (votes=1, rows=11, sample_output=[('Aerospace Studies Program', 1), ('Asian Studies Program', 1), ('English Department', 2)]):\n  SQL: SELECT \n    m.department, \n    COUNT(DISTINCT m.major_name) AS major_count\nFROM \n    major m\nWHERE \n    m.college = 'College of Humanities and Social Sciences'\nGROUP BY \n    m.department\nORDER BY \n    m.department\nAST Diff - Contested Formula/Aggregation: ['avg(count(distinct a.link_to_member))']",
+        "agent_question": "Which definition should we use? Option 1 calculates the average number of members per major offered by each department, while Option 2 counts the number of majors held by at least one member in each department.",
+        "user_reply": "Option 2 counts the number of majors held by at least one member in each department."
+      }
+    }
+  },
+  {
+    "question_id": 305,
+    "db_id": "student_club",
+    "difficulty": "challenging",
+    "question": "I'm putting together a financial overview for the college that houses the Electrical and Computer Engineering Department. For each department of that college, can you tell me the total dues the club actually received from that department's enrolled members who took part in the club's events, in dollars? Please include every department of the college, showing zero if we received no such dues from it. Just the department name and the total dues per department.",
+    "gold_evidence": "'Dues' is the income source label for membership dues a member pays to the club; 'Member' is the club position of an enrolled member, as opposed to officer or inactive positions.",
+    "gold_sql": "SELECT m.department, COALESCE(SUM(i.amount), 0) AS total_dues_received FROM major AS m LEFT JOIN member AS mb ON mb.link_to_major = m.major_id AND mb.position = 'Member' LEFT JOIN income AS i ON i.link_to_member = mb.member_id AND i.source = 'Dues' AND EXISTS (SELECT 1 FROM attendance AS a WHERE a.link_to_member = mb.member_id) WHERE m.college IN (SELECT college FROM major WHERE department = 'Electrical and Computer Engineering Department') GROUP BY m.department ORDER BY m.department;",
+    "gold_preview": [
+      [
+        "Biological Engineering Department",
+        0
+      ],
+      [
+        "Civil and Environmental Engineering Department",
+        200
+      ],
+      [
+        "Electrical and Computer Engineering Department",
+        50
+      ]
+    ],
+    "arms": {
+      "direct_no_evidence": {
+        "sql": "SELECT \n    m.department, \n    SUM(CAST(i.amount AS REAL)) AS total_dues\nFROM \n    income i\nJOIN \n    member m ON i.link_to_member = m.member_id\nJOIN \n    major j ON m.link_to_major = j.major_id\nJOIN \n    attendance a ON m.member_id = a.link_to_member\nJOIN \n    event e ON a.link_to_event = e.event_id\nWHERE \n    j.department = 'Electrical and Computer Engineering Department'\nGROUP BY \n    m.department",
+        "exec_ok": false,
+        "error": "no such column: m.department",
+        "ex": 0,
+        "preview": [],
+        "turns": 0
+      },
+      "oracle_gold_evidence": {
+        "sql": "SELECT \n    m.department, \n    SUM(i.amount) AS total_dues\nFROM \n    income i\nJOIN \n    member m ON i.link_to_member = m.member_id\nJOIN \n    major j ON m.link_to_major = j.major_id\nWHERE \n    j.department = 'Electrical and Computer Engineering Department'\nGROUP BY \n    m.department",
+        "exec_ok": false,
+        "error": "no such column: m.department",
+        "ex": 0,
+        "preview": [],
+        "turns": 0
+      },
+      "self_consistency_k4": {
+        "sql": "SELECT \n    m.department, \n    SUM(CAST(i.amount AS REAL)) AS total_dues\nFROM \n    income i\nJOIN \n    member m ON i.link_to_member = m.member_id\nJOIN \n    major j ON m.link_to_major = j.major_id\nJOIN \n    attendance a ON m.member_id = a.link_to_member\nJOIN \n    event e ON a.link_to_event = e.event_id\nWHERE \n    j.department = 'Electrical and Computer Engineering Department'\nGROUP BY \n    m.department",
+        "exec_ok": false,
+        "error": "no such column: m.department",
+        "ex": 0,
+        "preview": [],
+        "turns": 0,
+        "num_clusters": 0
+      },
+      "text_only_clarify": {
+        "sql": "SELECT \n    m.department, \n    SUM(CAST(i.amount AS REAL)) AS total_dues\nFROM \n    income i\nJOIN \n    member m ON i.link_to_member = m.member_id\nJOIN \n    major j ON m.link_to_major = j.major_id\nJOIN \n    attendance a ON m.member_id = a.link_to_member\nJOIN \n    event e ON a.link_to_event = e.event_id\nWHERE \n    j.department = 'Electrical and Computer Engineering Department'\nGROUP BY \n    m.department",
+        "exec_ok": false,
+        "error": "no such column: m.department",
+        "ex": 0,
+        "preview": [],
+        "turns": 0,
+        "agent_question": null,
+        "user_reply": null
+      },
+      "ours_exec_ast": {
+        "sql": "SELECT \n    m.department, \n    SUM(CASE WHEN i.amount IS NOT NULL THEN i.amount ELSE 0 END) AS total_dues\nFROM \n    major m\nJOIN \n    member mem ON m.major_id = mem.link_to_major\nLEFT JOIN \n    income i ON mem.member_id = i.link_to_member\nLEFT JOIN \n    attendance a ON mem.member_id = a.link_to_member\nWHERE \n    m.department = 'Electrical and Computer Engineering Department'\nGROUP BY \n    m.department",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "Electrical and Computer Engineering Department",
+            500
+          ]
+        ],
+        "turns": 1,
+        "stop_reason": "EXECUTION_CLUSTER_CONFLICT",
+        "num_hypotheses": 4,
+        "num_clusters": 2,
+        "ambiguity_types": [
+          "COLUMN_MAPPING",
+          "VALUE_OR_THRESHOLD",
+          "FORMULA_OR_AGGREGATION",
+          "JOIN_OR_SCOPE"
+        ],
+        "ast_diff_report": "Cluster 1 (votes=1, rows=16, sample_output=[('Art and Design Department', 600), ('Civil and Environmental Engineering Department', 2200), ('Communicative Disorders and Deaf Education Department', 400)]):\n  SQL: SELECT \n    m.department, \n    SUM(CASE WHEN i.amount IS NOT NULL THEN i.amount ELSE 0 END) AS total_dues\nFROM \n    major m\nJOIN \n    member mem ON m.major_id = mem.link_to_major\nLEFT JOIN \n    income i ON mem.member_id = i.link_to_member\nLEFT JOIN \n    attendance a ON mem.member_id = a.link_to_member\nGROUP BY \n    m.department\nCluster 2 (votes=1, rows=1, sample_output=[('Electrical and Computer Engineering Department', 450)]):\n  SQL: SELECT \n    ma.department, \n    SUM(i.amount) AS total_dues\nFROM \n    member m\nJOIN \n    income i ON m.member_id = i.link_to_member\nJOIN \n    major ma ON m.link_to_major = ma.major_id\nJOIN \n    attendance a ON m.member_id = a.link_to_member\nJOIN \n    event e ON a.link_to_event = e.event_id\nWHERE \n    ma.department = 'Electrical and Computer Engineering Department'\nGROUP BY \n    ma.department\nAST Diff - Contested Columns: ['a.link_to_event', 'e.event_id', 'm.department', 'm.link_to_major', 'm.major_id', 'm.member_id', 'ma.department', 'ma.major_id', 'mem.link_to_major', 'mem.member_id']\nAST Diff - Contested Filter Values/Constants: [\"'Electrical and Computer Engineering Department'\", '0']\nAST Diff - Contested Formula/Aggregation: ['sum(case when not i.amount is null then i.amount else 0 end)', 'sum(i.amount)']\nAST Diff - Contested Tables/Joins/Limits: ['LEFT_JOIN', 'event']",
+        "agent_question": "Which department should be included in the financial overview: the Electrical Engineering major or the Electrical and Computer Engineering Department?",
+        "user_reply": "The Electrical and Computer Engineering Department should be included in the financial overview."
+      }
+    }
+  },
+  {
+    "question_id": 306,
+    "db_id": "student_club",
+    "difficulty": "challenging",
+    "question": "For the mid-year budget review: I need to see, for each member who had to spend more than fifty dollars on an expense, how much room was still left in the budget lines those purchases were charged against. Please give me, per member, their first name, last name, and the total amount left across those budget lines in dollars rounded to two decimals. Order the results from the largest total down to the smallest; if two members have the same total, list them alphabetically by last name and then first name. The totals should cover all expenses on record, and if a budget line ended up overdrawn, its negative remaining amount should count toward the total.",
+    "gold_evidence": "Spending more than fifty dollars on an expense means the expense's dollar cost is over 50. The amount left in a budget line is the amount budgeted for that line minus the amount spent against it.",
+    "gold_sql": "SELECT m.first_name, m.last_name, ROUND(SUM(b.remaining), 2) AS remaining_total FROM member AS m JOIN (SELECT DISTINCT link_to_member, link_to_budget FROM expense WHERE cost > 50) AS e ON e.link_to_member = m.member_id JOIN budget AS b ON b.budget_id = e.link_to_budget GROUP BY m.member_id, m.first_name, m.last_name ORDER BY remaining_total DESC, m.last_name ASC, m.first_name ASC",
+    "gold_preview": [
+      [
+        "Phillip",
+        "Cullen",
+        107.5
+      ],
+      [
+        "Sacha",
+        "Harrison",
+        19.01
+      ],
+      [
+        "Elijah",
+        "Allen",
+        4.75
+      ]
+    ],
+    "arms": {
+      "direct_no_evidence": {
+        "sql": "SELECT \n    m.first_name, \n    m.last_name, \n    SUM(b.remaining) AS total_remaining_budget\nFROM \n    expense e\nJOIN \n    budget b ON e.link_to_budget = b.budget_id\nJOIN \n    member m ON e.link_to_member = m.member_id\nJOIN \n    event ev ON e.link_to_event = ev.event_id\nWHERE \n    e.cost > 50\nGROUP BY \n    m.member_id\nORDER BY \n    total_remaining_budget DESC, \n    m.last_name ASC, \n    m.first_name ASC",
+        "exec_ok": false,
+        "error": "no such column: e.link_to_event",
+        "ex": 0,
+        "preview": [],
+        "turns": 0
+      },
+      "oracle_gold_evidence": {
+        "sql": "SELECT \n    m.first_name, \n    m.last_name, \n    SUM(CAST(b.amount AS REAL) - b.spent) AS total_remaining_budget\nFROM \n    expense e\nJOIN \n    budget b ON e.link_to_budget = b.budget_id\nJOIN \n    member m ON b.link_to_member = m.member_id\nWHERE \n    e.cost > 50\nGROUP BY \n    m.member_id\nORDER BY \n    total_remaining_budget DESC, \n    m.last_name ASC, \n    m.first_name ASC",
+        "exec_ok": false,
+        "error": "no such column: b.link_to_member",
+        "ex": 0,
+        "preview": [],
+        "turns": 0
+      },
+      "self_consistency_k4": {
+        "sql": "SELECT \n    m.first_name, \n    m.last_name, \n    SUM(b.remaining) AS total_remaining\nFROM \n    expense e\nJOIN \n    budget b ON e.link_to_budget = b.budget_id\nJOIN \n    member m ON e.link_to_member = m.member_id\nWHERE \n    e.cost > 50\nGROUP BY \n    m.first_name, \n    m.last_name\nORDER BY \n    total_remaining DESC, \n    m.last_name ASC, \n    m.first_name ASC",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "Phillip",
+            "Cullen",
+            212.09
+          ],
+          [
+            "Elijah",
+            "Allen",
+            4.75
+          ],
+          [
+            "Sacha",
+            "Harrison",
+            -5.24
+          ]
+        ],
+        "turns": 0,
+        "num_clusters": 1
+      },
+      "text_only_clarify": {
+        "sql": "SELECT \n    m.first_name, \n    m.last_name, \n    SUM(b.remaining) AS total_remaining_budget\nFROM \n    expense e\nJOIN \n    budget b ON e.link_to_budget = b.budget_id\nJOIN \n    member m ON e.link_to_member = m.member_id\nJOIN \n    event ev ON e.link_to_event = ev.event_id\nWHERE \n    e.cost > 50\nGROUP BY \n    m.member_id\nORDER BY \n    total_remaining_budget DESC, \n    m.last_name ASC, \n    m.first_name ASC",
+        "exec_ok": false,
+        "error": "no such column: e.link_to_event",
+        "ex": 0,
+        "preview": [],
+        "turns": 0,
+        "agent_question": null,
+        "user_reply": null
+      },
+      "ours_exec_ast": {
+        "sql": "SELECT \n    m.first_name, \n    m.last_name, \n    SUM(b.remaining) AS total_remaining_budget\nFROM \n    expense e\nJOIN \n    budget b ON e.link_to_budget = b.budget_id\nJOIN \n    member m ON e.link_to_member = m.member_id\nWHERE \n    e.cost > 50\nGROUP BY \n    m.member_id, \n    m.first_name, \n    m.last_name\nORDER BY \n    total_remaining_budget DESC, \n    m.last_name, \n    m.first_name",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            "Phillip",
+            "Cullen",
+            212.09
+          ],
+          [
+            "Elijah",
+            "Allen",
+            4.75
+          ],
+          [
+            "Sacha",
+            "Harrison",
+            -5.24
+          ]
+        ],
+        "turns": 1,
+        "stop_reason": "EXECUTION_CLUSTER_CONFLICT",
+        "num_hypotheses": 4,
+        "num_clusters": 3,
+        "ambiguity_types": [
+          "COLUMN_MAPPING",
+          "VALUE_OR_THRESHOLD",
+          "FORMULA_OR_AGGREGATION"
+        ],
+        "ast_diff_report": "Cluster 1 (votes=2, rows=3, sample_output=[('Elijah', 'Allen', 0), ('Phillip', 'Cullen', 0), ('Sacha', 'Harrison', 0)]):\n  SQL: SELECT \n    m.first_name, \n    m.last_name, \n    SUM(CASE WHEN e.cost > 50 AND b.link_to_event = 'rec2N69DMcrqN9PJC' THEN e.cost + b.remaining ELSE 0 END) AS total_left\nFROM \n    member m\nJOIN \n    expense e ON m.member_id = e.link_to_member\nJOIN \n    budget b ON e.link_to_budget = b.budget_id\nGROUP BY \n    m.member_id, m.first_name, m.last_name\nORDER BY \n    total_left DESC, m.last_name, m.first_name\nCluster 2 (votes=1, rows=3, sample_output=[('Phillip', 'Cullen', 212.09), ('Elijah', 'Allen', 4.75), ('Sacha', 'Harrison', -5.24)]):\n  SQL: SELECT \n    m.first_name, \n    m.last_name, \n    SUM(b.remaining) AS total_remaining_budget\nFROM \n    expense e\nJOIN \n    budget b ON e.link_to_budget = b.budget_id\nJOIN \n    member m ON e.link_to_member = m.member_id\nWHERE \n    e.cost > 50\nGROUP BY \n    m.member_id, \n    m.first_name, \n    m.last_name\nORDER BY \n    total_remaining_budget DESC, \n    m.last_name, \n    m.first_name\nCluster 3 (votes=1, rows=3, sample_output=[('Sacha', 'Harrison', 817.83), ('Phillip', 'Cullen', 813.07), ('Elijah', 'Allen', 516.82)]):\n  SQL: SELECT \n    m.first_name, \n    m.last_name, \n    SUM(CASE WHEN e.cost > 50 THEN e.cost + b.remaining ELSE 0 END) AS total_left\nFROM \n    member m\nJOIN \n    expense e ON m.member_id = e.link_to_member\nJOIN \n    budget b ON e.link_to_budget = b.budget_id\nGROUP BY \n    m.member_id, m.first_name, m.last_name\nORDER BY \n    total_left DESC, m.last_name, m.first_name\nAST Diff - Contested Columns: ['b.link_to_event', 'total_left', 'total_remaining_budget']\nAST Diff - Contested Filter Values/Constants: [\"'rec2N69DMcrqN9PJC'\", '0']\nAST Diff - Contested Formula/Aggregation: ['e.cost + b.remaining', 'sum(b.remaining)', \"sum(case when e.cost > 50 and b.link_to_event = 'rec2n69dmcrqn9pjc' then e.cost + b.remaining else 0 end)\"]",
+        "agent_question": "Which version of the query should I use? Option 1 calculates the total amount left for each member based on expenses over $50 and a specific event, while Option 2 sums the remaining budget for all members with expenses over $50 across all events.",
+        "user_reply": "Option 2"
+      }
+    }
+  },
+  {
+    "question_id": 307,
+    "db_id": "student_club",
+    "difficulty": "challenging",
+    "question": "I'm putting together our year-end budget summary. How much did we collect in membership dues, in total dollars, from the students who attended the Football game? Membership dues are the payments recorded under the source 'Dues'.",
+    "gold_evidence": "membership dues: payments recorded under the source 'Dues'",
+    "gold_sql": "SELECT SUM(i.amount) AS total_dues FROM income AS i WHERE i.source = 'Dues' AND i.link_to_member IN (SELECT a.link_to_member FROM attendance AS a INNER JOIN event AS e ON a.link_to_event = e.event_id WHERE e.event_name = 'Football game')",
+    "gold_preview": [
+      [
+        1100
+      ]
+    ],
+    "arms": {
+      "direct_no_evidence": {
+        "sql": "SELECT SUM(T1.amount) AS total_dues\nFROM income AS T1\nJOIN attendance AS T2 ON T1.link_to_member = T2.link_to_member\nWHERE T2.link_to_event = (SELECT event_id FROM event WHERE event_name = 'Football game')",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            750
+          ]
+        ],
+        "turns": 0
+      },
+      "oracle_gold_evidence": {
+        "sql": "SELECT SUM(T3.amount) AS total_dues\nFROM event AS T1\nJOIN attendance AS T2 ON T1.event_id = T2.link_to_event\nJOIN income AS T3 ON T2.link_to_member = T3.link_to_member\nWHERE T1.event_name = 'Football game' AND T3.source = 'Dues'",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            1400
+          ]
+        ],
+        "turns": 0
+      },
+      "self_consistency_k4": {
+        "sql": "SELECT SUM(T1.amount) AS total_dues\nFROM income AS T1\nJOIN attendance AS T2 ON T1.link_to_member = T2.link_to_member\nJOIN event AS T3 ON T2.link_to_event = T3.event_id\nWHERE T3.event_name = 'Football game' AND T1.source = 'Dues'",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            1400
+          ]
+        ],
+        "turns": 0,
+        "num_clusters": 2
+      },
+      "text_only_clarify": {
+        "sql": "SELECT SUM(T1.amount) AS total_dues\nFROM income AS T1\nJOIN attendance AS T2 ON T1.link_to_member = T2.link_to_member\nWHERE T2.link_to_event = (SELECT event_id FROM event WHERE event_name = 'Football game')",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            750
+          ]
+        ],
+        "turns": 0,
+        "agent_question": null,
+        "user_reply": null
+      },
+      "ours_exec_ast": {
+        "sql": "SELECT SUM(CAST(T1.amount AS REAL)) AS total_dues\nFROM income AS T1\nJOIN attendance AS T2 ON T1.link_to_member = T2.link_to_member\nJOIN event AS T3 ON T2.link_to_event = T3.event_id\nWHERE T1.source = 'Dues' AND T3.event_name = 'Football game'",
+        "exec_ok": true,
+        "error": null,
+        "ex": 0,
+        "preview": [
+          [
+            1400.0
+          ]
+        ],
+        "turns": 1,
+        "stop_reason": "EXECUTION_CLUSTER_CONFLICT",
+        "num_hypotheses": 4,
+        "num_clusters": 2,
+        "ambiguity_types": [
+          "FORMULA_OR_AGGREGATION"
+        ],
+        "ast_diff_report": "Cluster 1 (votes=2, rows=1, sample_output=[(1400.0,)]):\n  SQL: SELECT SUM(CAST(T1.amount AS REAL)) AS total_dues\nFROM income AS T1\nJOIN attendance AS T2 ON T1.link_to_member = T2.link_to_member\nJOIN event AS T3 ON T2.link_to_event = T3.event_id\nWHERE T1.source = 'Dues' AND T3.event_name = 'Football game'\nCluster 2 (votes=2, rows=20, sample_output=[(50,), (50,), (100,)]):\n  SQL: SELECT SUM(T1.amount) AS total_dues\nFROM income AS T1\nJOIN attendance AS T2 ON T1.link_to_member = T2.link_to_member\nJOIN event AS T3 ON T2.link_to_event = T3.event_id\nWHERE T3.event_name = 'Football game' AND T1.source = 'Dues'\nGROUP BY T1.link_to_member\nAST Diff - Contested Formula/Aggregation: ['sum(cast(t1.amount as real))', 'sum(t1.amount)']",
+        "agent_question": "Did you want to know the total amount of membership dues collected from all students who attended the Football game, or the total amount collected from each individual student who attended the Football game?",
+        "user_reply": "I want to know the total amount of membership dues collected from all students who attended the Football game."
+      }
+    }
+  }
+]
