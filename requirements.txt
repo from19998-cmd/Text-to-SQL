@@ -1,0 +1,6 @@
+sqlglot>=25.0.0
+requests>=2.31.0
+huggingface_hub>=0.23.0
+matplotlib>=3.8.0
+# Optional for interactive defense demo:
+# streamlit>=1.35.0
