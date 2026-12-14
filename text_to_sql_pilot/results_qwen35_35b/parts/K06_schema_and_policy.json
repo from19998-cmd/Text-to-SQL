@@ -1,0 +1,21 @@
+{
+  "question": "K06",
+  "condition": "schema_and_policy",
+  "response": "SELECT SUM(CAST(Total AS REAL)) AS gross_value\nFROM Invoice i\nJOIN Customer c ON i.CustomerId = c.CustomerId\nWHERE i.BillingCountry != c.Country\n  AND i.BillingCountry IS NOT NULL\n  AND c.Country IS NOT NULL;",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 432,
+    "completion_tokens": 56,
+    "total_tokens": 488,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 432
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "bb8ffdcefd9691ad5cf348196690c9651eddb2533dc57fa8787e6542ed0cc158"
+}

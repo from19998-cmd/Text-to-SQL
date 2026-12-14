@@ -1,0 +1,21 @@
+{
+  "question": "K01",
+  "condition": "relevant",
+  "response": "SELECT COUNT(*) AS paid_invoice_count\nFROM Invoice i\nWHERE (\n    SELECT COALESCE(SUM(p.Amount), 0)\n    FROM Payment p\n    WHERE p.InvoiceId = i.InvoiceId\n      AND p.Status = 'settled'\n) >= i.Total;",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 271,
+    "completion_tokens": 61,
+    "total_tokens": 332,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 271
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "8c3ee3ea7bcca62d49a23a0eb1f5be1141194fa89219c17efb0daeb01bba97e0"
+}

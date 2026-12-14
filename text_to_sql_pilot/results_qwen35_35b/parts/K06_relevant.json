@@ -1,0 +1,21 @@
+{
+  "question": "K06",
+  "condition": "relevant",
+  "response": "SELECT SUM(Total) AS GrossValue\nFROM Invoice i\nJOIN Customer c ON i.CustomerId = c.CustomerId\nWHERE i.BillingCountry != c.Country\n  AND i.BillingCountry IS NOT NULL\n  AND c.Country IS NOT NULL;",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 277,
+    "completion_tokens": 52,
+    "total_tokens": 329,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 277
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "cd1b34bd9f3d2d59294195d2611122ad69ec848b40a481348106f60e38b139a8"
+}

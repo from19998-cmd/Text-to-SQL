@@ -1,0 +1,21 @@
+{
+  "question": "S04",
+  "condition": "relevant",
+  "response": "WITH genre_sales AS (\n    SELECT \n        g.Name AS GenreName,\n        SUM(il.Quantity) AS TotalUnits\n    FROM InvoiceLine il\n    JOIN Track t ON il.TrackId = t.TrackId\n    JOIN Genre g ON t.GenreId = g.GenreId\n    GROUP BY g.GenreId, g.Name\n)\nSELECT \n    GenreName,\n    TotalUnits\nFROM genre_sales\nORDER BY TotalUnits DESC, GenreName ASC\nLIMIT 5;",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 255,
+    "completion_tokens": 102,
+    "total_tokens": 357,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 255
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "7a48ed386283912eb5d3e7d04baee2b023ad18236d6e975b8a21a2794e838278"
+}

@@ -1,0 +1,398 @@
+[
+  {
+    "question": "S01",
+    "condition": "schema",
+    "response": "SELECT COUNT(InvoiceId) FROM Invoice;",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 10,
+      "prompt_tokens": 230,
+      "total_tokens": 240
+    }
+  },
+  {
+    "question": "S01",
+    "condition": "schema_and_policy",
+    "response": "```sql\nSELECT COUNT(InvoiceId) FROM Invoice;\n```",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 14,
+      "prompt_tokens": 411,
+      "total_tokens": 425
+    }
+  },
+  {
+    "question": "S01",
+    "condition": "relevant",
+    "response": "SELECT COUNT(InvoiceId) FROM Invoice;",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 10,
+      "prompt_tokens": 230,
+      "total_tokens": 240
+    }
+  },
+  {
+    "question": "S02",
+    "condition": "schema",
+    "response": "SELECT COUNT(CustomerId) FROM Customer WHERE Country = 'Brazil';",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 14,
+      "prompt_tokens": 230,
+      "total_tokens": 244
+    }
+  },
+  {
+    "question": "S02",
+    "condition": "schema_and_policy",
+    "response": "SELECT COUNT(CustomerId) FROM Customer WHERE Country = 'Brazil';",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 14,
+      "prompt_tokens": 411,
+      "total_tokens": 425
+    }
+  },
+  {
+    "question": "S02",
+    "condition": "relevant",
+    "response": "SELECT COUNT(CustomerId) FROM Customer WHERE Country = 'Brazil';",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 14,
+      "prompt_tokens": 230,
+      "total_tokens": 244
+    }
+  },
+  {
+    "question": "S03",
+    "condition": "schema",
+    "response": "```sql\nSELECT BillingCountry, SUM(Total) AS TotalAmount\nFROM Invoice\nGROUP BY BillingCountry\nORDER BY TotalAmount DESC, BillingCountry ASC\nLIMIT 5;\n```",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 39,
+      "prompt_tokens": 250,
+      "total_tokens": 289
+    }
+  },
+  {
+    "question": "S03",
+    "condition": "schema_and_policy",
+    "response": "```sql\nSELECT BillingCountry, SUM(InvoiceTotal) AS TotalAmount\nFROM (\n    SELECT i.BillingCountry, i.Total AS InvoiceTotal\n    FROM Invoice i\n    GROUP BY i.BillingCountry\n)\nORDER BY TotalAmount DESC, BillingCountry ASC\nLIMIT 5;\n```",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 61,
+      "prompt_tokens": 431,
+      "total_tokens": 492
+    }
+  },
+  {
+    "question": "S03",
+    "condition": "relevant",
+    "response": "```sql\nSELECT BillingCountry, SUM(Total) AS TotalAmount\nFROM Invoice\nGROUP BY BillingCountry\nORDER BY TotalAmount DESC, BillingCountry ASC\nLIMIT 5;\n```",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 39,
+      "prompt_tokens": 250,
+      "total_tokens": 289
+    }
+  },
+  {
+    "question": "S04",
+    "condition": "schema",
+    "response": "```sql\nSELECT g.Name, SUM(il.Quantity) AS TotalUnits\nFROM Genre g\nJOIN Track t ON g.GenreId = t.GenreId\nJOIN InvoiceLine il ON t.TrackId = il.TrackId\nGROUP BY g.Name\nORDER BY TotalUnits DESC, g.Name ASC\nLIMIT 5;\n```",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 67,
+      "prompt_tokens": 250,
+      "total_tokens": 317
+    }
+  },
+  {
+    "question": "S04",
+    "condition": "schema_and_policy",
+    "response": "```sql\nSELECT g.Name, SUM(il.Quantity) AS TotalUnits\nFROM Genre g\nJOIN Track t ON g.GenreId = t.GenreId\nJOIN InvoiceLine il ON t.TrackId = il.TrackId\nGROUP BY g.Name\nORDER BY TotalUnits DESC, g.Name ASC;\n```",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 63,
+      "prompt_tokens": 431,
+      "total_tokens": 494
+    }
+  },
+  {
+    "question": "S04",
+    "condition": "relevant",
+    "response": "```sql\nSELECT g.Name, SUM(il.Quantity) AS TotalUnits\nFROM Genre g\nJOIN Track t ON g.GenreId = t.GenreId\nJOIN InvoiceLine il ON t.TrackId = il.TrackId\nGROUP BY g.Name\nORDER BY TotalUnits DESC, g.Name ASC\nLIMIT 5;\n```",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 67,
+      "prompt_tokens": 250,
+      "total_tokens": 317
+    }
+  },
+  {
+    "question": "K01",
+    "condition": "schema",
+    "response": "SELECT COUNT(*) FROM Payment WHERE Status = 'settled';",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 13,
+      "prompt_tokens": 237,
+      "total_tokens": 250
+    }
+  },
+  {
+    "question": "K01",
+    "condition": "schema_and_policy",
+    "response": "SELECT COUNT(*) FROM Invoice WHERE InvoiceId IN ( SELECT InvoiceId FROM Payment WHERE Status = 'settled' GROUP BY InvoiceId HAVING SUM(Amount) >= ( SELECT Total FROM Invoice WHERE InvoiceId = Payment.InvoiceId ) )",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 49,
+      "prompt_tokens": 418,
+      "total_tokens": 467
+    }
+  },
+  {
+    "question": "K01",
+    "condition": "relevant",
+    "response": "WITH PaidInvoices AS (\n    SELECT InvoiceId\n    FROM Payment\n    WHERE Status = 'settled'\n    GROUP BY InvoiceId\n    HAVING SUM(Amount) >= (\n        SELECT Total\n        FROM Invoice\n        WHERE InvoiceId = Payment.InvoiceId\n    )\n)\nSELECT COUNT(*) AS PaidInvoiceCount\nFROM PaidInvoices;",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 73,
+      "prompt_tokens": 265,
+      "total_tokens": 338
+    }
+  },
+  {
+    "question": "K02",
+    "condition": "schema",
+    "response": "SELECT SUM(Amount) FROM Payment WHERE Status = 'settled';",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 15,
+      "prompt_tokens": 237,
+      "total_tokens": 252
+    }
+  },
+  {
+    "question": "K02",
+    "condition": "schema_and_policy",
+    "response": "```sql\nSELECT SUM(CASE WHEN P.Status = 'settled' THEN P.Amount ELSE 0 END) - SUM(CASE WHEN R.Status = 'completed' THEN R.Amount ELSE 0 END) AS NetCollectedRevenue\nFROM Payment P\nJOIN Refund R ON P.InvoiceId = R.InvoiceId;\n```",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 69,
+      "prompt_tokens": 418,
+      "total_tokens": 487
+    }
+  },
+  {
+    "question": "K02",
+    "condition": "relevant",
+    "response": "SELECT SUM(CASE WHEN Payment.Status = 'settled' THEN Payment.Amount ELSE 0 END) - SUM(CASE WHEN Refund.Status = 'completed' THEN Refund.Amount ELSE 0 END) AS NetCollectedRevenue FROM Payment JOIN Refund ON Payment.InvoiceId = Refund.InvoiceId",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 63,
+      "prompt_tokens": 276,
+      "total_tokens": 339
+    }
+  },
+  {
+    "question": "K03",
+    "condition": "schema",
+    "response": "SELECT SUM(T2.Amount) FROM Payment AS T1 INNER JOIN Invoice AS T2 ON T1.InvoiceId = T2.InvoiceId WHERE T1.PaidAt BETWEEN '2009-06-01 00:00:00' AND '2009-06-30 23:59:59' AND T1.Status = 'settled';",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 89,
+      "prompt_tokens": 241,
+      "total_tokens": 330
+    }
+  },
+  {
+    "question": "K03",
+    "condition": "schema_and_policy",
+    "response": "```sql\nSELECT SUM(CASE WHEN P.Status = 'settled' THEN P.Amount ELSE 0 END) - SUM(CASE WHEN R.Status = 'completed' THEN R.Amount ELSE 0 END) AS NetCollectedRevenue\nFROM Payment P\nJOIN Invoice I ON P.InvoiceId = I.InvoiceId\nJOIN Refund R ON I.InvoiceId = R.InvoiceId\nWHERE P.PaidAt BETWEEN '2009-06-01 00:00:00' AND '2009-06-30 23:59:59';\n```",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 132,
+      "prompt_tokens": 422,
+      "total_tokens": 554
+    }
+  },
+  {
+    "question": "K03",
+    "condition": "relevant",
+    "response": "SELECT SUM(CASE WHEN Payment.Status = 'settled' THEN Payment.Amount ELSE 0 END) - SUM(CASE WHEN Refund.Status = 'completed' THEN Refund.Amount ELSE 0 END) AS NetCollectedRevenue\nFROM Payment\nJOIN Refund ON Payment.InvoiceId = Refund.InvoiceId\nWHERE Payment.PaidAt BETWEEN '2009-06-01 00:00:00' AND '2009-06-30 23:59:59'",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 115,
+      "prompt_tokens": 280,
+      "total_tokens": 395
+    }
+  },
+  {
+    "question": "K04",
+    "condition": "schema",
+    "response": "SELECT AVG(Total) AS AverageRealizedTicketSize FROM Invoice WHERE InvoiceId IN (SELECT InvoiceId FROM Payment WHERE Status = 'settled')",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 31,
+      "prompt_tokens": 238,
+      "total_tokens": 269
+    }
+  },
+  {
+    "question": "K04",
+    "condition": "schema_and_policy",
+    "response": "```sql\nSELECT AVG(net_revenue) AS average_realized_ticket_size\nFROM (\n    SELECT \n        i.InvoiceId,\n        SUM(CASE WHEN p.Status = 'settled' THEN p.Amount ELSE 0 END) - \n        SUM(CASE WHEN r.Status = 'completed' THEN r.Amount ELSE 0 END) AS net_revenue\n    FROM \n        Invoice i\n    LEFT JOIN \n        Payment p ON i.InvoiceId = p.InvoiceId\n    LEFT JOIN \n        Refund r ON i.InvoiceId = r.InvoiceId\n    GROUP BY \n        i.InvoiceId\n    HAVING \n        SUM(CASE WHEN p.Status = 'settled' THEN p.Amount ELSE 0 END) > 0\n);\n```",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 158,
+      "prompt_tokens": 419,
+      "total_tokens": 577
+    }
+  },
+  {
+    "question": "K04",
+    "condition": "relevant",
+    "response": "WITH NetRevenue AS (\n    SELECT\n        p.InvoiceId,\n        SUM(p.Amount) AS PaidAmount,\n        SUM(r.Amount) AS RefundedAmount\n    FROM\n        Payment p\n    LEFT JOIN\n        Refund r ON p.InvoiceId = r.InvoiceId\n    WHERE\n        p.Status = 'settled'\n        AND r.Status = 'completed'\n    GROUP BY\n        p.InvoiceId\n),\nInvoiceTotals AS (\n    SELECT\n        i.InvoiceId,\n        i.Total\n    FROM\n        Invoice i\n)\nSELECT\n    AVG(NetRevenue.PaidAmount - NetRevenue.RefundedAmount) AS AverageRealizedTicketSize\nFROM\n    NetRevenue\nJOIN\n    InvoiceTotals ON NetRevenue.InvoiceId = InvoiceTotals.InvoiceId;",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 166,
+      "prompt_tokens": 305,
+      "total_tokens": 471
+    }
+  },
+  {
+    "question": "K05",
+    "condition": "schema",
+    "response": "SELECT COUNT(DISTINCT CustomerId) FROM Customer WHERE CustomerId IN (SELECT CustomerId FROM Invoice WHERE InvoiceId IN (SELECT InvoiceId FROM Payment WHERE Status = 'settled'))",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 38,
+      "prompt_tokens": 237,
+      "total_tokens": 275
+    }
+  },
+  {
+    "question": "K05",
+    "condition": "schema_and_policy",
+    "response": "```sql\nSELECT COUNT(DISTINCT Customer.CustomerId) AS ActiveBuyerCount\nFROM Customer\nJOIN Invoice ON Customer.CustomerId = Invoice.CustomerId\nJOIN Payment ON Invoice.InvoiceId = Payment.InvoiceId\nWHERE Payment.Status = 'settled'\nGROUP BY Customer.CustomerId\nHAVING SUM(Payment.Amount) > 0;\n```",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 72,
+      "prompt_tokens": 418,
+      "total_tokens": 490
+    }
+  },
+  {
+    "question": "K05",
+    "condition": "relevant",
+    "response": "WITH NetRevenue AS ( SELECT P.InvoiceId, SUM(P.Amount) AS PaidAmount, SUM(R.Amount) AS RefundedAmount FROM Payment P LEFT JOIN Refund R ON P.InvoiceId = R.InvoiceId GROUP BY P.InvoiceId ) SELECT COUNT(*) AS ActiveBuyerCount FROM ( SELECT DISTINCT C.CustomerId FROM Customer C JOIN Invoice I ON C.CustomerId = I.CustomerId JOIN NetRevenue NR ON I.InvoiceId = NR.InvoiceId WHERE NR.PaidAmount - NR.RefundedAmount > 0 ) AS ActiveBuyers",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 114,
+      "prompt_tokens": 296,
+      "total_tokens": 410
+    }
+  },
+  {
+    "question": "K06",
+    "condition": "schema",
+    "response": "SELECT SUM(Total) FROM Invoice WHERE BillingCountry != Country",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 13,
+      "prompt_tokens": 239,
+      "total_tokens": 252
+    }
+  },
+  {
+    "question": "K06",
+    "condition": "schema_and_policy",
+    "response": "SELECT SUM(Total) FROM Invoice WHERE BillingCountry != Customer.Country AND Customer.Country IS NOT NULL AND BillingCountry IS NOT NULL",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 26,
+      "prompt_tokens": 420,
+      "total_tokens": 446
+    }
+  },
+  {
+    "question": "K06",
+    "condition": "relevant",
+    "response": "SELECT SUM(Invoice.Total) AS GrossCrossBorderSales FROM Invoice JOIN Customer ON Invoice.CustomerId = Customer.CustomerId WHERE Invoice.BillingCountry != Customer.Country AND Invoice.BillingCountry IS NOT NULL AND Customer.Country IS NOT NULL;",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 47,
+      "prompt_tokens": 271,
+      "total_tokens": 318
+    }
+  },
+  {
+    "question": "K07",
+    "condition": "schema",
+    "response": "SELECT COUNT(*) FROM Invoice WHERE InvoiceId IN (SELECT InvoiceId FROM Refund WHERE Status = 'completed' AND Amount = (SELECT Total FROM Invoice WHERE InvoiceId = Refund.InvoiceId));",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 41,
+      "prompt_tokens": 235,
+      "total_tokens": 276
+    }
+  },
+  {
+    "question": "K07",
+    "condition": "schema_and_policy",
+    "response": "SELECT COUNT(*) FROM Invoice WHERE InvoiceId IN ( SELECT InvoiceId FROM Payment WHERE Status = 'settled' GROUP BY InvoiceId HAVING SUM(Amount) <= ( SELECT SUM(Amount) FROM Refund WHERE InvoiceId = Payment.InvoiceId AND Status = 'completed' ) )",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 59,
+      "prompt_tokens": 416,
+      "total_tokens": 475
+    }
+  },
+  {
+    "question": "K07",
+    "condition": "relevant",
+    "response": "SELECT COUNT(*) FROM Invoice WHERE InvoiceId IN ( SELECT InvoiceId FROM Payment WHERE Status = 'settled' GROUP BY InvoiceId HAVING SUM(Amount) <= ( SELECT SUM(Amount) FROM Refund WHERE Status = 'completed' AND InvoiceId = Payment.InvoiceId ) )",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 59,
+      "prompt_tokens": 257,
+      "total_tokens": 316
+    }
+  },
+  {
+    "question": "K08",
+    "condition": "schema",
+    "response": "SELECT COUNT(DISTINCT CustomerId) FROM Customer WHERE Country IN ( SELECT DISTINCT BillingCountry FROM Invoice WHERE InvoiceDate BETWEEN '2009-06-01 00:00:00' AND '2009-06-30 23:59:59' )",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 69,
+      "prompt_tokens": 241,
+      "total_tokens": 310
+    }
+  },
+  {
+    "question": "K08",
+    "condition": "schema_and_policy",
+    "response": "SELECT COUNT(DISTINCT c.CustomerId) FROM Customer c JOIN Invoice i ON c.CustomerId = i.CustomerId JOIN Payment p ON i.InvoiceId = p.InvoiceId WHERE p.PaidAt BETWEEN '2009-06-01 00:00:00' AND '2009-06-30 23:59:59' AND p.Status = 'settled'",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 94,
+      "prompt_tokens": 422,
+      "total_tokens": 516
+    }
+  },
+  {
+    "question": "K08",
+    "condition": "relevant",
+    "response": "SELECT COUNT(DISTINCT c.CustomerId) FROM Customer c JOIN Invoice i ON c.CustomerId = i.CustomerId JOIN Payment p ON i.InvoiceId = p.InvoiceId WHERE p.Status = 'settled' AND p.PaidAt BETWEEN '2009-06-01 00:00:00' AND '2009-06-30 23:59:59'",
+    "finish_reason": "stop",
+    "usage": {
+      "completion_tokens": 94,
+      "prompt_tokens": 269,
+      "total_tokens": 363
+    }
+  }
+]

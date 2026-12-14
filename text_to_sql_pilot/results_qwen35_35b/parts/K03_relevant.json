@@ -1,0 +1,21 @@
+{
+  "question": "K03",
+  "condition": "relevant",
+  "response": "SELECT SUM(CASE WHEN p.Status = 'settled' THEN p.Amount ELSE 0 END) - SUM(CASE WHEN r.Status = 'completed' THEN r.Amount ELSE 0 END) AS net_collected_revenue\nFROM Payment p\nLEFT JOIN Refund r ON p.InvoiceId = r.InvoiceId\nWHERE (p.PaidAt >= '2009-06-01 00:00:00' AND p.PaidAt < '2009-07-01 00:00:00')\n   OR (r.RefundAt >= '2009-06-01 00:00:00' AND r.RefundAt < '2009-07-01 00:00:00');",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 286,
+    "completion_tokens": 178,
+    "total_tokens": 464,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 286
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "b79b4554a550598fb0f0e14b7ca074df81b272d5ed71dfdce1b3f22721285ead"
+}

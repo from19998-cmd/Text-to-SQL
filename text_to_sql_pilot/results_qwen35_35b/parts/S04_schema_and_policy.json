@@ -1,0 +1,21 @@
+{
+  "question": "S04",
+  "condition": "schema_and_policy",
+  "response": "SELECT g.Name, SUM(il.Quantity) AS UnitsSold\nFROM InvoiceLine il\nJOIN Track t ON il.TrackId = t.TrackId\nJOIN Genre g ON t.GenreId = g.GenreId\nGROUP BY g.GenreId, g.Name\nORDER BY UnitsSold DESC, g.Name ASC\nLIMIT 5;",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 443,
+    "completion_tokens": 67,
+    "total_tokens": 510,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 443
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "23dc059f45920c92b9a5ce6f03f6499da15481d246e53443d6573709cdedd44e"
+}

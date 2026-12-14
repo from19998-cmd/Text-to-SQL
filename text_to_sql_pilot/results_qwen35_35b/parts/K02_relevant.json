@@ -1,0 +1,21 @@
+{
+  "question": "K02",
+  "condition": "relevant",
+  "response": "SELECT COALESCE(SUM(CASE WHEN p.Status = 'settled' THEN p.Amount ELSE 0 END), 0) - COALESCE(SUM(CASE WHEN r.Status = 'completed' THEN r.Amount ELSE 0 END), 0) AS net_collected_revenue\nFROM Payment p\nFULL OUTER JOIN Refund r ON p.InvoiceId = r.InvoiceId;",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 282,
+    "completion_tokens": 81,
+    "total_tokens": 363,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 282
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "a74455d3b5b905297f9e8b42b9178d25ac6f85b33bf57fb2374a83a0cfc3a5a4"
+}

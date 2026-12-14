@@ -1,0 +1,21 @@
+{
+  "question": "S01",
+  "condition": "schema",
+  "response": "SELECT COUNT(*) AS invoice_count FROM Invoice;",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 235,
+    "completion_tokens": 9,
+    "total_tokens": 244,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 235
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "7003854bd7db19417a120a2e9eb6d7e5acbad8ddfd0121424d3e6e1ce1fab3a1"
+}

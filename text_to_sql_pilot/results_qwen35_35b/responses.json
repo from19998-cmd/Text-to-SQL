@@ -1,0 +1,758 @@
+[
+  {
+    "question": "S01",
+    "condition": "schema",
+    "response": "SELECT COUNT(*) AS invoice_count FROM Invoice;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 235,
+      "completion_tokens": 9,
+      "total_tokens": 244,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 235
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "7003854bd7db19417a120a2e9eb6d7e5acbad8ddfd0121424d3e6e1ce1fab3a1"
+  },
+  {
+    "question": "S01",
+    "condition": "schema_and_policy",
+    "response": "SELECT COUNT(*) AS invoice_count FROM Invoice;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 423,
+      "completion_tokens": 9,
+      "total_tokens": 432,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 423
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "f76bdcaef886ff9cf91242b1c27699f6ea1d2bb5745387eb9edc600593b3b0e6"
+  },
+  {
+    "question": "S01",
+    "condition": "relevant",
+    "response": "SELECT COUNT(*) AS invoice_count FROM Invoice;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 235,
+      "completion_tokens": 9,
+      "total_tokens": 244,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 235
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "7003854bd7db19417a120a2e9eb6d7e5acbad8ddfd0121424d3e6e1ce1fab3a1"
+  },
+  {
+    "question": "S02",
+    "condition": "schema",
+    "response": "SELECT COUNT(*) AS customer_count\nFROM Customer\nWHERE Country = 'Brazil';",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 235,
+      "completion_tokens": 16,
+      "total_tokens": 251,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 235
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "e5342494a3495dd56bba2cd542b320d1a1b990d2818295ac7a6f26441bbe36c3"
+  },
+  {
+    "question": "S02",
+    "condition": "schema_and_policy",
+    "response": "SELECT COUNT(*) FROM Customer WHERE Country = 'Brazil';",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 423,
+      "completion_tokens": 11,
+      "total_tokens": 434,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 423
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "1bf8618f81e539ebea5f11df2a621fe6c292f366fc0d9b6921fdac1ac026e9ee"
+  },
+  {
+    "question": "S02",
+    "condition": "relevant",
+    "response": "SELECT COUNT(*) AS customer_count\nFROM Customer\nWHERE Country = 'Brazil';",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 235,
+      "completion_tokens": 16,
+      "total_tokens": 251,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 235
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "e5342494a3495dd56bba2cd542b320d1a1b990d2818295ac7a6f26441bbe36c3"
+  },
+  {
+    "question": "S03",
+    "condition": "schema",
+    "response": "SELECT BillingCountry, SUM(Total) AS TotalSum\nFROM Invoice\nGROUP BY BillingCountry\nORDER BY TotalSum DESC, BillingCountry ASC\nLIMIT 5;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 255,
+      "completion_tokens": 34,
+      "total_tokens": 289,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 255
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "5e588efc3dc11b0a63b89c9e7ee9c51720c0f642bb36b0aea73c3bd8e725a4dd"
+  },
+  {
+    "question": "S03",
+    "condition": "schema_and_policy",
+    "response": "SELECT BillingCountry, SUM(Total) AS TotalSum\nFROM Invoice\nGROUP BY BillingCountry\nORDER BY TotalSum DESC, BillingCountry ASC\nLIMIT 5;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 443,
+      "completion_tokens": 34,
+      "total_tokens": 477,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 443
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "2097e167ae94b251b90468cbf0985cdc296a9c1a2aecfe60c1078a55dd611f7f"
+  },
+  {
+    "question": "S03",
+    "condition": "relevant",
+    "response": "SELECT BillingCountry, SUM(Total) AS TotalSum\nFROM Invoice\nGROUP BY BillingCountry\nORDER BY TotalSum DESC, BillingCountry ASC\nLIMIT 5;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 255,
+      "completion_tokens": 34,
+      "total_tokens": 289,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 255
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "5e588efc3dc11b0a63b89c9e7ee9c51720c0f642bb36b0aea73c3bd8e725a4dd"
+  },
+  {
+    "question": "S04",
+    "condition": "schema",
+    "response": "SELECT g.Name, SUM(il.Quantity) AS TotalUnits\nFROM InvoiceLine il\nJOIN Track t ON il.TrackId = t.TrackId\nJOIN Genre g ON t.GenreId = g.GenreId\nGROUP BY g.GenreId, g.Name\nORDER BY TotalUnits DESC, g.Name ASC\nLIMIT 5;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 255,
+      "completion_tokens": 67,
+      "total_tokens": 322,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 255
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "7a48ed386283912eb5d3e7d04baee2b023ad18236d6e975b8a21a2794e838278"
+  },
+  {
+    "question": "S04",
+    "condition": "schema_and_policy",
+    "response": "SELECT g.Name, SUM(il.Quantity) AS UnitsSold\nFROM InvoiceLine il\nJOIN Track t ON il.TrackId = t.TrackId\nJOIN Genre g ON t.GenreId = g.GenreId\nGROUP BY g.GenreId, g.Name\nORDER BY UnitsSold DESC, g.Name ASC\nLIMIT 5;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 443,
+      "completion_tokens": 67,
+      "total_tokens": 510,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 443
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "23dc059f45920c92b9a5ce6f03f6499da15481d246e53443d6573709cdedd44e"
+  },
+  {
+    "question": "S04",
+    "condition": "relevant",
+    "response": "WITH genre_sales AS (\n    SELECT \n        g.Name AS GenreName,\n        SUM(il.Quantity) AS TotalUnits\n    FROM InvoiceLine il\n    JOIN Track t ON il.TrackId = t.TrackId\n    JOIN Genre g ON t.GenreId = g.GenreId\n    GROUP BY g.GenreId, g.Name\n)\nSELECT \n    GenreName,\n    TotalUnits\nFROM genre_sales\nORDER BY TotalUnits DESC, GenreName ASC\nLIMIT 5;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 255,
+      "completion_tokens": 102,
+      "total_tokens": 357,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 255
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "7a48ed386283912eb5d3e7d04baee2b023ad18236d6e975b8a21a2794e838278"
+  },
+  {
+    "question": "K01",
+    "condition": "schema",
+    "response": "SELECT COUNT(*) AS paid_invoice_count\nFROM Invoice i\nJOIN Payment p ON i.InvoiceId = p.InvoiceId\nWHERE p.Status = 'settled'\nGROUP BY i.InvoiceId\nHAVING COUNT(*) > 0;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 242,
+      "completion_tokens": 50,
+      "total_tokens": 292,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 242
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "0641be41af51c9970b17b9ab57afc8f43b0dc0e7eaaed9ee8b7a4325b72387ff"
+  },
+  {
+    "question": "K01",
+    "condition": "schema_and_policy",
+    "response": "SELECT COUNT(*) AS count\nFROM Invoice i\nWHERE EXISTS (\n    SELECT 1\n    FROM Payment p\n    WHERE p.InvoiceId = i.InvoiceId\n      AND p.Status = 'settled'\n    GROUP BY p.InvoiceId\n    HAVING SUM(p.Amount) >= i.Total\n);",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 430,
+      "completion_tokens": 66,
+      "total_tokens": 496,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 430
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "20e480b93e21c86bc72b9caf486f9d3b44e5835d1925070a1a7444df14dd25a1"
+  },
+  {
+    "question": "K01",
+    "condition": "relevant",
+    "response": "SELECT COUNT(*) AS paid_invoice_count\nFROM Invoice i\nWHERE (\n    SELECT COALESCE(SUM(p.Amount), 0)\n    FROM Payment p\n    WHERE p.InvoiceId = i.InvoiceId\n      AND p.Status = 'settled'\n) >= i.Total;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 271,
+      "completion_tokens": 61,
+      "total_tokens": 332,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 271
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "8c3ee3ea7bcca62d49a23a0eb1f5be1141194fa89219c17efb0daeb01bba97e0"
+  },
+  {
+    "question": "K02",
+    "condition": "schema",
+    "response": "SELECT COALESCE(SUM(P.Amount), 0) AS net_collected_revenue\nFROM Payment P\nWHERE P.Status = 'settled';",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 242,
+      "completion_tokens": 31,
+      "total_tokens": 273,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 242
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "0c7e805e4168d200bd2be06f19315183f873a7db8313ffa800c392f7021a68f0"
+  },
+  {
+    "question": "K02",
+    "condition": "schema_and_policy",
+    "response": "SELECT COALESCE(SUM(CASE WHEN p.Status = 'settled' THEN p.Amount ELSE 0 END) - SUM(CASE WHEN r.Status = 'completed' THEN r.Amount ELSE 0 END), 0) AS net_collected_revenue\nFROM Payment p\nFULL OUTER JOIN Refund r ON p.InvoiceId = r.InvoiceId;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 430,
+      "completion_tokens": 74,
+      "total_tokens": 504,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 430
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "861b77af7c58986e79421080dbb942717e42e48ddb3a9489a5034e9301d2ed86"
+  },
+  {
+    "question": "K02",
+    "condition": "relevant",
+    "response": "SELECT COALESCE(SUM(CASE WHEN p.Status = 'settled' THEN p.Amount ELSE 0 END), 0) - COALESCE(SUM(CASE WHEN r.Status = 'completed' THEN r.Amount ELSE 0 END), 0) AS net_collected_revenue\nFROM Payment p\nFULL OUTER JOIN Refund r ON p.InvoiceId = r.InvoiceId;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 282,
+      "completion_tokens": 81,
+      "total_tokens": 363,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 282
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "a74455d3b5b905297f9e8b42b9178d25ac6f85b33bf57fb2374a83a0cfc3a5a4"
+  },
+  {
+    "question": "K03",
+    "condition": "schema",
+    "response": "SELECT SUM(P.Amount) AS net_collected_revenue\nFROM Payment P\nJOIN Invoice I ON P.InvoiceId = I.InvoiceId\nWHERE P.Status = 'settled'\n  AND I.InvoiceDate >= '2009-06-01 00:00:00'\n  AND I.InvoiceDate < '2009-07-01 00:00:00'\n  AND P.PaidAt >= '2009-06-01 00:00:00'\n  AND P.PaidAt < '2009-07-01 00:00:00';",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 246,
+      "completion_tokens": 154,
+      "total_tokens": 400,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 246
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "80daa4214ed255b430bf7dd62d09439034ebca1bd2b1c01ea3e4824e8bcc72c9"
+  },
+  {
+    "question": "K03",
+    "condition": "schema_and_policy",
+    "response": "SELECT COALESCE(SUM(\n  CASE WHEN p.Status = 'settled' THEN p.Amount ELSE 0 END\n  -\n  CASE WHEN r.Status = 'completed' THEN r.Amount ELSE 0 END\n), 0) AS net_collected_revenue\nFROM Payment p\nLEFT JOIN Refund r ON p.InvoiceId = r.InvoiceId\nWHERE p.PaidAt >= '2009-06-01 00:00:00' \n  AND p.PaidAt < '2009-07-01 00:00:00'\n  AND r.RefundAt >= '2009-06-01 00:00:00' \n  AND r.RefundAt < '2009-07-01 00:00:00';",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 434,
+      "completion_tokens": 191,
+      "total_tokens": 625,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 434
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "7166b0269e95d8071662547d3b7a1bb518e81e56b871cebd76f1d80eeb788e03"
+  },
+  {
+    "question": "K03",
+    "condition": "relevant",
+    "response": "SELECT SUM(CASE WHEN p.Status = 'settled' THEN p.Amount ELSE 0 END) - SUM(CASE WHEN r.Status = 'completed' THEN r.Amount ELSE 0 END) AS net_collected_revenue\nFROM Payment p\nLEFT JOIN Refund r ON p.InvoiceId = r.InvoiceId\nWHERE (p.PaidAt >= '2009-06-01 00:00:00' AND p.PaidAt < '2009-07-01 00:00:00')\n   OR (r.RefundAt >= '2009-06-01 00:00:00' AND r.RefundAt < '2009-07-01 00:00:00');",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 286,
+      "completion_tokens": 178,
+      "total_tokens": 464,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 286
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "b79b4554a550598fb0f0e14b7ca074df81b272d5ed71dfdce1b3f22721285ead"
+  },
+  {
+    "question": "K04",
+    "condition": "schema",
+    "response": "SELECT AVG(Total) AS average_realized_ticket_size\nFROM Invoice;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 243,
+      "completion_tokens": 15,
+      "total_tokens": 258,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 243
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "ffef4d1c4d3f909ffb6959d55261b2507e2de0cafc95ba11234e2175c63c0900"
+  },
+  {
+    "question": "K04",
+    "condition": "schema_and_policy",
+    "response": "WITH invoice_payments AS (\n    SELECT \n        i.InvoiceId,\n        COALESCE(SUM(p.Amount), 0) AS total_paid\n    FROM Invoice i\n    LEFT JOIN Payment p ON i.InvoiceId = p.InvoiceId AND p.Status = 'settled'\n    GROUP BY i.InvoiceId\n),\ninvoice_refunds AS (\n    SELECT \n        i.InvoiceId,\n        COALESCE(SUM(r.Amount), 0) AS total_refunded\n    FROM Invoice i\n    LEFT JOIN Refund r ON i.InvoiceId = r.InvoiceId AND r.Status = 'completed'\n    GROUP BY i.InvoiceId\n),\nnet_revenue AS (\n    SELECT \n        ip.InvoiceId,\n        (ip.total_paid - COALESCE(ir.total_refunded, 0)) AS net_collected\n    FROM invoice_payments ip\n    LEFT JOIN invoice_refunds ir ON ip.InvoiceId = ir.InvoiceId\n    WHERE ip.total_paid > 0\n)\nSELECT \n    CAST(SUM(net_collected) AS REAL) / COUNT(*) AS average_realized_ticket_size\nFROM",
+    "finish_reason": "length",
+    "usage": {
+      "prompt_tokens": 431,
+      "completion_tokens": 240,
+      "total_tokens": 671,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 431
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "bc661adff2f91dc9f258de2a05a9e608b61dcf6044fc6e3dc560ca03b3f8f10b"
+  },
+  {
+    "question": "K04",
+    "condition": "relevant",
+    "response": "WITH invoice_net AS (\n    SELECT \n        i.InvoiceId,\n        COALESCE(SUM(CASE WHEN p.Status = 'settled' THEN p.Amount ELSE 0 END), 0) - \n        COALESCE(SUM(CASE WHEN r.Status = 'completed' THEN r.Amount ELSE 0 END), 0) AS net_revenue\n    FROM Invoice i\n    LEFT JOIN Payment p ON i.InvoiceId = p.InvoiceId\n    LEFT JOIN Refund r ON i.InvoiceId = r.InvoiceId\n    GROUP BY i.InvoiceId\n),\nqualified_invoices AS (\n    SELECT \n        i.InvoiceId,\n        COALESCE(SUM(CASE WHEN p.Status = 'settled' THEN p.Amount ELSE 0 END), 0) - \n        COALESCE(SUM(CASE WHEN r.Status = 'completed' THEN r.Amount ELSE 0 END), 0) AS net_revenue\n    FROM Invoice i\n    LEFT JOIN Payment p ON i.InvoiceId = p.InvoiceId\n    LEFT JOIN Refund r ON i.InvoiceId = r.InvoiceId\n    WHERE",
+    "finish_reason": "length",
+    "usage": {
+      "prompt_tokens": 312,
+      "completion_tokens": 240,
+      "total_tokens": 552,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 312
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "3c4677842e2cf278a10abd4f593aa514f3ea37c6540ee322a0248de3e1742662"
+  },
+  {
+    "question": "K05",
+    "condition": "schema",
+    "response": "SELECT COUNT(DISTINCT CustomerId) AS active_buyers\nFROM Invoice;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 242,
+      "completion_tokens": 16,
+      "total_tokens": 258,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 242
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "78eba877e7aad1da50bbc99543ebf76f439fe946f62cbd83655898c0ea0435f8"
+  },
+  {
+    "question": "K05",
+    "condition": "schema_and_policy",
+    "response": "SELECT COUNT(DISTINCT c.CustomerId) AS active_buyers\nFROM Customer c\nJOIN Invoice i ON c.CustomerId = i.CustomerId\nJOIN Payment p ON i.InvoiceId = p.InvoiceId\nLEFT JOIN Refund r ON i.InvoiceId = r.InvoiceId\nWHERE p.Status = 'settled'\nGROUP BY c.CustomerId\nHAVING (\n    SELECT SUM(p2.Amount)\n    FROM Invoice i2\n    JOIN Payment p2 ON i2.InvoiceId = p2.InvoiceId\n    WHERE i2.CustomerId = c.CustomerId AND p2.Status = 'settled'\n) - (\n    SELECT SUM(r2.Amount)\n    FROM Invoice i3\n    JOIN Refund r2 ON i3.InvoiceId = r2.InvoiceId\n    WHERE i3.CustomerId = c.CustomerId AND r2.Status = 'completed'\n) > 0;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 430,
+      "completion_tokens": 192,
+      "total_tokens": 622,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 430
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "b86732655cb49d1af9d79993e38398d8b43a905765757752860e031599b5fe60"
+  },
+  {
+    "question": "K05",
+    "condition": "relevant",
+    "response": "SELECT COUNT(DISTINCT c.CustomerId) AS active_buyer_count\nFROM Customer c\nJOIN Invoice i ON c.CustomerId = i.CustomerId\nLEFT JOIN Payment p ON i.InvoiceId = p.InvoiceId AND p.Status = 'settled'\nLEFT JOIN Refund r ON i.InvoiceId = r.InvoiceId AND r.Status = 'completed'\nGROUP BY c.CustomerId\nHAVING SUM(COALESCE(p.Amount, 0) - COALESCE(r.Amount, 0)) > 0;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 303,
+      "completion_tokens": 110,
+      "total_tokens": 413,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 303
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "b3799a64de54df61fd564564417d3cc1b79f91999de1080909d3832453f3ba1d"
+  },
+  {
+    "question": "K06",
+    "condition": "schema",
+    "response": "SELECT SUM(Total) AS gross_value\nFROM Invoice\nWHERE BillingCountry != (SELECT Country FROM Customer WHERE CustomerId = Invoice.CustomerId);",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 244,
+      "completion_tokens": 29,
+      "total_tokens": 273,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 244
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "05ee589bf8a5d4cf219cd46b718b316a1a8b74a3f178c05b9e8a3664a3b4214c"
+  },
+  {
+    "question": "K06",
+    "condition": "schema_and_policy",
+    "response": "SELECT SUM(CAST(Total AS REAL)) AS gross_value\nFROM Invoice i\nJOIN Customer c ON i.CustomerId = c.CustomerId\nWHERE i.BillingCountry != c.Country\n  AND i.BillingCountry IS NOT NULL\n  AND c.Country IS NOT NULL;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 432,
+      "completion_tokens": 56,
+      "total_tokens": 488,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 432
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "bb8ffdcefd9691ad5cf348196690c9651eddb2533dc57fa8787e6542ed0cc158"
+  },
+  {
+    "question": "K06",
+    "condition": "relevant",
+    "response": "SELECT SUM(Total) AS GrossValue\nFROM Invoice i\nJOIN Customer c ON i.CustomerId = c.CustomerId\nWHERE i.BillingCountry != c.Country\n  AND i.BillingCountry IS NOT NULL\n  AND c.Country IS NOT NULL;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 277,
+      "completion_tokens": 52,
+      "total_tokens": 329,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 277
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "cd1b34bd9f3d2d59294195d2611122ad69ec848b40a481348106f60e38b139a8"
+  },
+  {
+    "question": "K07",
+    "condition": "schema",
+    "response": "SELECT COUNT(*) AS invoice_count\nFROM Invoice i\nJOIN Refund r ON i.InvoiceId = r.InvoiceId\nWHERE r.Status = 'completed'\n  AND r.Amount = i.Total;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 240,
+      "completion_tokens": 42,
+      "total_tokens": 282,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 240
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "f09ba82763a0c6b13a7d11b99a8e1a9344f3102e2b71967d2ee8cdbf46dd6b13"
+  },
+  {
+    "question": "K07",
+    "condition": "schema_and_policy",
+    "response": "SELECT COUNT(*) AS count\nFROM (\n    SELECT i.InvoiceId\n    FROM Invoice i\n    JOIN (\n        SELECT InvoiceId, SUM(Amount) AS total_paid\n        FROM Payment\n        WHERE Status = 'settled'\n        GROUP BY InvoiceId\n    ) p ON i.InvoiceId = p.InvoiceId\n    JOIN (\n        SELECT InvoiceId, SUM(Amount) AS total_refunded\n        FROM Refund\n        WHERE Status = 'completed'\n        GROUP BY InvoiceId\n    ) r ON i.InvoiceId = r.InvoiceId\n    WHERE p.total_paid <= r.total_refunded\n) AS fully_refunded_invoices;",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 428,
+      "completion_tokens": 141,
+      "total_tokens": 569,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 428
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "b8685f9fd4b1b87cc947fed25ae8e1ec6fd2602d4583dba3c74d86715ed22f33"
+  },
+  {
+    "question": "K07",
+    "condition": "relevant",
+    "response": "SELECT COUNT(*) AS fully_refunded_invoices\nFROM (\n    SELECT i.InvoiceId\n    FROM Invoice i\n    JOIN Payment p ON i.InvoiceId = p.InvoiceId\n    JOIN Refund r ON i.InvoiceId = r.InvoiceId\n    WHERE p.Status = 'settled'\n      AND r.Status = 'completed'\n    GROUP BY i.InvoiceId\n    HAVING SUM(p.Amount) <= SUM(r.Amount)\n);",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 263,
+      "completion_tokens": 97,
+      "total_tokens": 360,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 263
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "c77883cf6cead82ad8ccfe4d72e70a46ce0f58730e1b1caa334927c49be1db72"
+  },
+  {
+    "question": "K08",
+    "condition": "schema",
+    "response": "SELECT COUNT(DISTINCT i.CustomerId) AS new_buyers\nFROM Invoice i\nJOIN Customer c ON i.CustomerId = c.CustomerId\nWHERE i.InvoiceDate >= '2009-06-01 00:00:00'\n  AND i.InvoiceDate < '2009-07-01 00:00:00'\n  AND i.CustomerId NOT IN (\n    SELECT CustomerId\n    FROM Invoice\n    WHERE InvoiceDate < '2009-06-01 00:00:00'\n  );",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 246,
+      "completion_tokens": 134,
+      "total_tokens": 380,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 246
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "4e7f7912b3e2b2a9092909b5a28b1932f42e29b698a2a0d4ddef75388448dd97"
+  },
+  {
+    "question": "K08",
+    "condition": "schema_and_policy",
+    "response": "SELECT COUNT(DISTINCT p.CustomerId) AS new_buyers\nFROM (\n    SELECT c.CustomerId, MIN(p.PaidAt) AS first_payment\n    FROM Customer c\n    JOIN Invoice i ON c.CustomerId = i.CustomerId\n    JOIN Payment p ON i.InvoiceId = p.InvoiceId\n    WHERE p.Status = 'settled'\n    GROUP BY c.CustomerId\n) AS p\nWHERE p.first_payment >= '2009-06-01 00:00:00'\n  AND p.first_payment < '2009-07-01 00:00:00';",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 434,
+      "completion_tokens": 141,
+      "total_tokens": 575,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 434
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "b9cc4caf69766aed47594b7f83d975f5c8fca54e4685d10449bf3e90137a9d1f"
+  },
+  {
+    "question": "K08",
+    "condition": "relevant",
+    "response": "SELECT COUNT(DISTINCT c.CustomerId) AS new_buyers\nFROM Customer c\nJOIN (\n    SELECT CustomerId, MIN(PaidAt) AS first_payment\n    FROM Payment\n    WHERE Status = 'settled'\n    GROUP BY CustomerId\n) p ON c.CustomerId = p.CustomerId\nWHERE p.first_payment >= '2009-06-01 00:00:00'\n  AND p.first_payment < '2009-07-01 00:00:00';",
+    "finish_reason": "stop",
+    "usage": {
+      "prompt_tokens": 275,
+      "completion_tokens": 119,
+      "total_tokens": 394,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 275
+    },
+    "model": "Qwen/Qwen3.5-35B-A3B",
+    "input_sha256": "257456aff1fb0c693f1841aeaeeed1dcfaa0262f28a614c24729a02c6d032919"
+  }
+]

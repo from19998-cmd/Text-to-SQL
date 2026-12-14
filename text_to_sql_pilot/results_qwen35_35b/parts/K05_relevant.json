@@ -1,0 +1,21 @@
+{
+  "question": "K05",
+  "condition": "relevant",
+  "response": "SELECT COUNT(DISTINCT c.CustomerId) AS active_buyer_count\nFROM Customer c\nJOIN Invoice i ON c.CustomerId = i.CustomerId\nLEFT JOIN Payment p ON i.InvoiceId = p.InvoiceId AND p.Status = 'settled'\nLEFT JOIN Refund r ON i.InvoiceId = r.InvoiceId AND r.Status = 'completed'\nGROUP BY c.CustomerId\nHAVING SUM(COALESCE(p.Amount, 0) - COALESCE(r.Amount, 0)) > 0;",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 303,
+    "completion_tokens": 110,
+    "total_tokens": 413,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 303
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "b3799a64de54df61fd564564417d3cc1b79f91999de1080909d3832453f3ba1d"
+}

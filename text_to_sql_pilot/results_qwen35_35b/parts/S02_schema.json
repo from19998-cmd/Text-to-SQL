@@ -1,0 +1,21 @@
+{
+  "question": "S02",
+  "condition": "schema",
+  "response": "SELECT COUNT(*) AS customer_count\nFROM Customer\nWHERE Country = 'Brazil';",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 235,
+    "completion_tokens": 16,
+    "total_tokens": 251,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 235
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "e5342494a3495dd56bba2cd542b320d1a1b990d2818295ac7a6f26441bbe36c3"
+}

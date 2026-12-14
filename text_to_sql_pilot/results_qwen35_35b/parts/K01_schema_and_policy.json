@@ -1,0 +1,21 @@
+{
+  "question": "K01",
+  "condition": "schema_and_policy",
+  "response": "SELECT COUNT(*) AS count\nFROM Invoice i\nWHERE EXISTS (\n    SELECT 1\n    FROM Payment p\n    WHERE p.InvoiceId = i.InvoiceId\n      AND p.Status = 'settled'\n    GROUP BY p.InvoiceId\n    HAVING SUM(p.Amount) >= i.Total\n);",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 430,
+    "completion_tokens": 66,
+    "total_tokens": 496,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 430
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "20e480b93e21c86bc72b9caf486f9d3b44e5835d1925070a1a7444df14dd25a1"
+}

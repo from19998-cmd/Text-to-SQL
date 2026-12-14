@@ -1,0 +1,19 @@
+{
+  "question": "K05",
+  "post_hoc": true,
+  "customer": 1,
+  "partial_refunds": 7,
+  "gold": 59,
+  "7b": {
+    "schema": 59,
+    "schema_and_policy": {
+      "row_count": 59
+    },
+    "relevant": 1
+  },
+  "14b": {
+    "schema": 58,
+    "schema_and_policy": 59,
+    "relevant": 59
+  }
+}

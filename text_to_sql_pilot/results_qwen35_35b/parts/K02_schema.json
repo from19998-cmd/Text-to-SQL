@@ -1,0 +1,21 @@
+{
+  "question": "K02",
+  "condition": "schema",
+  "response": "SELECT COALESCE(SUM(P.Amount), 0) AS net_collected_revenue\nFROM Payment P\nWHERE P.Status = 'settled';",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 242,
+    "completion_tokens": 31,
+    "total_tokens": 273,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 242
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "0c7e805e4168d200bd2be06f19315183f873a7db8313ffa800c392f7021a68f0"
+}

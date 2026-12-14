@@ -1,0 +1,21 @@
+{
+  "question": "K04",
+  "condition": "relevant",
+  "response": "WITH invoice_net AS (\n    SELECT \n        i.InvoiceId,\n        COALESCE(SUM(CASE WHEN p.Status = 'settled' THEN p.Amount ELSE 0 END), 0) - \n        COALESCE(SUM(CASE WHEN r.Status = 'completed' THEN r.Amount ELSE 0 END), 0) AS net_revenue\n    FROM Invoice i\n    LEFT JOIN Payment p ON i.InvoiceId = p.InvoiceId\n    LEFT JOIN Refund r ON i.InvoiceId = r.InvoiceId\n    GROUP BY i.InvoiceId\n),\nqualified_invoices AS (\n    SELECT \n        i.InvoiceId,\n        COALESCE(SUM(CASE WHEN p.Status = 'settled' THEN p.Amount ELSE 0 END), 0) - \n        COALESCE(SUM(CASE WHEN r.Status = 'completed' THEN r.Amount ELSE 0 END), 0) AS net_revenue\n    FROM Invoice i\n    LEFT JOIN Payment p ON i.InvoiceId = p.InvoiceId\n    LEFT JOIN Refund r ON i.InvoiceId = r.InvoiceId\n    WHERE",
+  "finish_reason": "length",
+  "usage": {
+    "prompt_tokens": 312,
+    "completion_tokens": 240,
+    "total_tokens": 552,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 312
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "3c4677842e2cf278a10abd4f593aa514f3ea37c6540ee322a0248de3e1742662"
+}

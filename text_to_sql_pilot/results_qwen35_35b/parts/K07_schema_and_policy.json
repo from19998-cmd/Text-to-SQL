@@ -1,0 +1,21 @@
+{
+  "question": "K07",
+  "condition": "schema_and_policy",
+  "response": "SELECT COUNT(*) AS count\nFROM (\n    SELECT i.InvoiceId\n    FROM Invoice i\n    JOIN (\n        SELECT InvoiceId, SUM(Amount) AS total_paid\n        FROM Payment\n        WHERE Status = 'settled'\n        GROUP BY InvoiceId\n    ) p ON i.InvoiceId = p.InvoiceId\n    JOIN (\n        SELECT InvoiceId, SUM(Amount) AS total_refunded\n        FROM Refund\n        WHERE Status = 'completed'\n        GROUP BY InvoiceId\n    ) r ON i.InvoiceId = r.InvoiceId\n    WHERE p.total_paid <= r.total_refunded\n) AS fully_refunded_invoices;",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 428,
+    "completion_tokens": 141,
+    "total_tokens": 569,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 428
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "b8685f9fd4b1b87cc947fed25ae8e1ec6fd2602d4583dba3c74d86715ed22f33"
+}

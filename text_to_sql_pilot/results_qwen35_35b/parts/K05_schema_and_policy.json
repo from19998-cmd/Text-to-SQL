@@ -1,0 +1,21 @@
+{
+  "question": "K05",
+  "condition": "schema_and_policy",
+  "response": "SELECT COUNT(DISTINCT c.CustomerId) AS active_buyers\nFROM Customer c\nJOIN Invoice i ON c.CustomerId = i.CustomerId\nJOIN Payment p ON i.InvoiceId = p.InvoiceId\nLEFT JOIN Refund r ON i.InvoiceId = r.InvoiceId\nWHERE p.Status = 'settled'\nGROUP BY c.CustomerId\nHAVING (\n    SELECT SUM(p2.Amount)\n    FROM Invoice i2\n    JOIN Payment p2 ON i2.InvoiceId = p2.InvoiceId\n    WHERE i2.CustomerId = c.CustomerId AND p2.Status = 'settled'\n) - (\n    SELECT SUM(r2.Amount)\n    FROM Invoice i3\n    JOIN Refund r2 ON i3.InvoiceId = r2.InvoiceId\n    WHERE i3.CustomerId = c.CustomerId AND r2.Status = 'completed'\n) > 0;",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 430,
+    "completion_tokens": 192,
+    "total_tokens": 622,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 430
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "b86732655cb49d1af9d79993e38398d8b43a905765757752860e031599b5fe60"
+}

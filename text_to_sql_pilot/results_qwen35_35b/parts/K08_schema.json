@@ -1,0 +1,21 @@
+{
+  "question": "K08",
+  "condition": "schema",
+  "response": "SELECT COUNT(DISTINCT i.CustomerId) AS new_buyers\nFROM Invoice i\nJOIN Customer c ON i.CustomerId = c.CustomerId\nWHERE i.InvoiceDate >= '2009-06-01 00:00:00'\n  AND i.InvoiceDate < '2009-07-01 00:00:00'\n  AND i.CustomerId NOT IN (\n    SELECT CustomerId\n    FROM Invoice\n    WHERE InvoiceDate < '2009-06-01 00:00:00'\n  );",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 246,
+    "completion_tokens": 134,
+    "total_tokens": 380,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 246
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "4e7f7912b3e2b2a9092909b5a28b1932f42e29b698a2a0d4ddef75388448dd97"
+}

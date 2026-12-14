@@ -1,0 +1,74 @@
+[
+  {
+    "id": "S01",
+    "kind": "basic",
+    "question": "How many invoices are in the store database?",
+    "gold": "SELECT COUNT(*) FROM Invoice"
+  },
+  {
+    "id": "S02",
+    "kind": "basic",
+    "question": "How many customers have Brazil as their country?",
+    "gold": "SELECT COUNT(*) FROM Customer WHERE Country = 'Brazil'"
+  },
+  {
+    "id": "S03",
+    "kind": "basic",
+    "question": "Return the five billing countries with the largest sum of Invoice.Total. Return the country and its summed amount, sorted by amount descending then country ascending.",
+    "gold": "SELECT BillingCountry, SUM(Total) FROM Invoice GROUP BY BillingCountry ORDER BY SUM(Total) DESC, BillingCountry ASC LIMIT 5"
+  },
+  {
+    "id": "S04",
+    "kind": "basic",
+    "question": "Return the five music genres with the most units sold. Return genre name and sum of invoice-line quantities, sorted by units descending then name ascending.",
+    "gold": "SELECT g.Name, SUM(l.Quantity) FROM InvoiceLine l JOIN Track t USING (TrackId) JOIN Genre g USING (GenreId) GROUP BY g.GenreId, g.Name ORDER BY SUM(l.Quantity) DESC, g.Name ASC LIMIT 5"
+  },
+  {
+    "id": "K01",
+    "kind": "kpi",
+    "question": "Under our reporting policy, how many invoices qualify as paid? Return one count.",
+    "gold": "SELECT COUNT(*) FROM Invoice i WHERE ROUND(COALESCE((SELECT SUM(p.Amount) FROM Payment p WHERE p.InvoiceId = i.InvoiceId AND p.Status = 'settled'), 0), 2) >= i.Total"
+  },
+  {
+    "id": "K02",
+    "kind": "kpi",
+    "question": "What is the store's net collected revenue across all dates? Return one amount.",
+    "gold": "SELECT COALESCE((SELECT SUM(Amount) FROM Payment WHERE Status = 'settled'), 0) - COALESCE((SELECT SUM(Amount) FROM Refund WHERE Status = 'completed'), 0)"
+  },
+  {
+    "id": "K03",
+    "kind": "kpi",
+    "question": "What was the store's net collected revenue in June 2009? Return one amount.",
+    "gold": "SELECT COALESCE((SELECT SUM(Amount) FROM Payment WHERE Status = 'settled' AND PaidAt >= '2009-06-01' AND PaidAt < '2009-07-01'), 0) - COALESCE((SELECT SUM(Amount) FROM Refund WHERE Status = 'completed' AND RefundAt >= '2009-06-01' AND RefundAt < '2009-07-01'), 0)"
+  },
+  {
+    "id": "K04",
+    "kind": "kpi",
+    "question": "What is the store's average realized ticket size across all dates? Return one amount.",
+    "gold": "WITH cash AS (SELECT InvoiceId, SUM(Amount) amount FROM Payment WHERE Status = 'settled' GROUP BY InvoiceId), refunds AS (SELECT InvoiceId, SUM(Amount) amount FROM Refund WHERE Status = 'completed' GROUP BY InvoiceId) SELECT AVG(cash.amount - COALESCE(refunds.amount, 0)) FROM cash LEFT JOIN refunds USING (InvoiceId)"
+  },
+  {
+    "id": "K05",
+    "kind": "kpi",
+    "question": "How many active buyers does the store have across all dates? Return one count.",
+    "gold": "WITH events AS (SELECT InvoiceId, Amount amount FROM Payment WHERE Status = 'settled' UNION ALL SELECT InvoiceId, -Amount amount FROM Refund WHERE Status = 'completed') SELECT COUNT(*) FROM (SELECT i.CustomerId FROM events e JOIN Invoice i USING (InvoiceId) GROUP BY i.CustomerId HAVING ROUND(SUM(e.amount), 2) > 0)"
+  },
+  {
+    "id": "K06",
+    "kind": "kpi",
+    "question": "What is the gross value of cross-border billed sales across all dates? Return one amount.",
+    "gold": "SELECT COALESCE(SUM(i.Total), 0) FROM Invoice i JOIN Customer c USING (CustomerId) WHERE i.BillingCountry IS NOT NULL AND c.Country IS NOT NULL AND i.BillingCountry <> c.Country"
+  },
+  {
+    "id": "K07",
+    "kind": "kpi",
+    "question": "How many invoices are fully refunded under store policy? Return one count.",
+    "gold": "WITH cash AS (SELECT InvoiceId, SUM(Amount) amount FROM Payment WHERE Status = 'settled' GROUP BY InvoiceId), refunds AS (SELECT InvoiceId, SUM(Amount) amount FROM Refund WHERE Status = 'completed' GROUP BY InvoiceId) SELECT COUNT(*) FROM cash JOIN refunds USING (InvoiceId) WHERE cash.amount > 0 AND ROUND(refunds.amount, 2) >= ROUND(cash.amount, 2)"
+  },
+  {
+    "id": "K08",
+    "kind": "kpi",
+    "question": "How many new buyers did the store acquire in June 2009? Return one count.",
+    "gold": "SELECT COUNT(*) FROM (SELECT i.CustomerId, MIN(p.PaidAt) first_at FROM Payment p JOIN Invoice i USING (InvoiceId) WHERE p.Status = 'settled' GROUP BY i.CustomerId) WHERE first_at >= '2009-06-01' AND first_at < '2009-07-01'"
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "question": "K01",
+  "condition": "schema",
+  "response": "SELECT COUNT(*) AS paid_invoice_count\nFROM Invoice i\nJOIN Payment p ON i.InvoiceId = p.InvoiceId\nWHERE p.Status = 'settled'\nGROUP BY i.InvoiceId\nHAVING COUNT(*) > 0;",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 242,
+    "completion_tokens": 50,
+    "total_tokens": 292,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 242
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "0641be41af51c9970b17b9ab57afc8f43b0dc0e7eaaed9ee8b7a4325b72387ff"
+}

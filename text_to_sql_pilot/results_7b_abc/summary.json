@@ -1,0 +1,188 @@
+{
+  "groups": {
+    "schema": {
+      "basic": {
+        "total": 4,
+        "base_correct": 4,
+        "robust_correct": 4,
+        "base_correct_but_edge_failure": 0,
+        "execution_errors": 0,
+        "executable": 4,
+        "hidden_error_rate": 0.0,
+        "truncated": []
+      },
+      "kpi": {
+        "total": 8,
+        "base_correct": 5,
+        "robust_correct": 0,
+        "base_correct_but_edge_failure": 5,
+        "execution_errors": 2,
+        "executable": 6,
+        "hidden_error_rate": 1.0,
+        "truncated": []
+      },
+      "all": {
+        "total": 12,
+        "base_correct": 9,
+        "robust_correct": 4,
+        "base_correct_but_edge_failure": 5,
+        "execution_errors": 2,
+        "executable": 10,
+        "hidden_error_rate": 0.5555555555555556,
+        "truncated": []
+      }
+    },
+    "schema_and_policy": {
+      "basic": {
+        "total": 4,
+        "base_correct": 2,
+        "robust_correct": 2,
+        "base_correct_but_edge_failure": 0,
+        "execution_errors": 0,
+        "executable": 4,
+        "hidden_error_rate": 0.0,
+        "truncated": []
+      },
+      "kpi": {
+        "total": 8,
+        "base_correct": 3,
+        "robust_correct": 2,
+        "base_correct_but_edge_failure": 1,
+        "execution_errors": 1,
+        "executable": 7,
+        "hidden_error_rate": 0.3333333333333333,
+        "truncated": []
+      },
+      "all": {
+        "total": 12,
+        "base_correct": 5,
+        "robust_correct": 4,
+        "base_correct_but_edge_failure": 1,
+        "execution_errors": 1,
+        "executable": 11,
+        "hidden_error_rate": 0.2,
+        "truncated": []
+      }
+    },
+    "relevant": {
+      "basic": {
+        "total": 4,
+        "base_correct": 4,
+        "robust_correct": 4,
+        "base_correct_but_edge_failure": 0,
+        "execution_errors": 0,
+        "executable": 4,
+        "hidden_error_rate": 0.0,
+        "truncated": []
+      },
+      "kpi": {
+        "total": 8,
+        "base_correct": 2,
+        "robust_correct": 2,
+        "base_correct_but_edge_failure": 0,
+        "execution_errors": 0,
+        "executable": 8,
+        "hidden_error_rate": 0.0,
+        "truncated": []
+      },
+      "all": {
+        "total": 12,
+        "base_correct": 6,
+        "robust_correct": 6,
+        "base_correct_but_edge_failure": 0,
+        "execution_errors": 0,
+        "executable": 12,
+        "hidden_error_rate": 0.0,
+        "truncated": []
+      }
+    }
+  },
+  "paired": {
+    "schema -> schema_and_policy": {
+      "K01": "improved",
+      "K02": "unchanged_wrong",
+      "K03": "unchanged_wrong",
+      "K04": "unchanged_wrong",
+      "K05": "unchanged_wrong",
+      "K06": "unchanged_wrong",
+      "K07": "improved",
+      "K08": "unchanged_wrong",
+      "S01": "unchanged_correct",
+      "S02": "unchanged_correct",
+      "S03": "worsened",
+      "S04": "worsened"
+    },
+    "schema -> relevant": {
+      "K01": "improved",
+      "K02": "unchanged_wrong",
+      "K03": "unchanged_wrong",
+      "K04": "unchanged_wrong",
+      "K05": "unchanged_wrong",
+      "K06": "unchanged_wrong",
+      "K07": "improved",
+      "K08": "unchanged_wrong",
+      "S01": "unchanged_correct",
+      "S02": "unchanged_correct",
+      "S03": "unchanged_correct",
+      "S04": "unchanged_correct"
+    },
+    "schema_and_policy -> relevant": {
+      "K01": "unchanged_correct",
+      "K02": "unchanged_wrong",
+      "K03": "unchanged_wrong",
+      "K04": "unchanged_wrong",
+      "K05": "unchanged_wrong",
+      "K06": "unchanged_wrong",
+      "K07": "unchanged_correct",
+      "K08": "unchanged_wrong",
+      "S01": "unchanged_correct",
+      "S02": "unchanged_correct",
+      "S03": "improved",
+      "S04": "improved"
+    }
+  },
+  "model": "Qwen2.5-Coder-7B-Instruct-Q4_K_M",
+  "rules": {
+    "S01": [],
+    "S02": [],
+    "S03": [],
+    "S04": [],
+    "K01": [
+      1
+    ],
+    "K02": [
+      2
+    ],
+    "K03": [
+      2
+    ],
+    "K04": [
+      2,
+      3
+    ],
+    "K05": [
+      2,
+      4
+    ],
+    "K06": [
+      5
+    ],
+    "K07": [
+      6
+    ],
+    "K08": [
+      7
+    ]
+  },
+  "requests": 36,
+  "scores": 108,
+  "temperature": 0,
+  "seed": 42,
+  "max_tokens": 240,
+  "sha256": {
+    "Chinook_Sqlite.sqlite": "bdf635be69850bd3be09c9a2dbeef7ddfb80036bd3ef3381383cd03b61e4a61a",
+    "questions.json": "ab11bfd5a17a67b14f43946a80154f1b75ca88edda176f467b1779b25912d8b1",
+    "prompts.json": "71b7ed41a4913d6354a09963e3f20e238b5b1a4bb4f7026e0631511c2f3e7e6c",
+    "responses.json": "2d7656ad0027df8268f8809654b9d88aa008e6518fc49254ef2c23d43246d23c"
+  }
+}

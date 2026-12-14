@@ -1,0 +1,21 @@
+{
+  "question": "K04",
+  "condition": "schema",
+  "response": "SELECT AVG(Total) AS average_realized_ticket_size\nFROM Invoice;",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 243,
+    "completion_tokens": 15,
+    "total_tokens": 258,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 243
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "ffef4d1c4d3f909ffb6959d55261b2507e2de0cafc95ba11234e2175c63c0900"
+}

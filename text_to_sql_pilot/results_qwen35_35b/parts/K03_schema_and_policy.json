@@ -1,0 +1,21 @@
+{
+  "question": "K03",
+  "condition": "schema_and_policy",
+  "response": "SELECT COALESCE(SUM(\n  CASE WHEN p.Status = 'settled' THEN p.Amount ELSE 0 END\n  -\n  CASE WHEN r.Status = 'completed' THEN r.Amount ELSE 0 END\n), 0) AS net_collected_revenue\nFROM Payment p\nLEFT JOIN Refund r ON p.InvoiceId = r.InvoiceId\nWHERE p.PaidAt >= '2009-06-01 00:00:00' \n  AND p.PaidAt < '2009-07-01 00:00:00'\n  AND r.RefundAt >= '2009-06-01 00:00:00' \n  AND r.RefundAt < '2009-07-01 00:00:00';",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 434,
+    "completion_tokens": 191,
+    "total_tokens": 625,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 434
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "7166b0269e95d8071662547d3b7a1bb518e81e56b871cebd76f1d80eeb788e03"
+}

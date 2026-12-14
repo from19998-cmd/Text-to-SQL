@@ -1,0 +1,35 @@
+{
+  "condition": "open_book_with_prior_gold_access",
+  "sql_sha256": "84c44ad90ccd0456192395022263e00e5f7f74d898e43bcbf0a80fa94f67e4e0",
+  "worlds": {
+    "base": 12,
+    "split_and_failed": 12,
+    "refund_and_period": 12
+  },
+  "robust_ids": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "K01",
+    "K02",
+    "K03",
+    "K04",
+    "K05",
+    "K06",
+    "K07",
+    "K08"
+  ],
+  "additional_K05": {
+    "actual": [
+      [
+        59
+      ]
+    ],
+    "expected": [
+      [
+        59
+      ]
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "question": "S03",
+  "condition": "schema",
+  "response": "SELECT BillingCountry, SUM(Total) AS TotalSum\nFROM Invoice\nGROUP BY BillingCountry\nORDER BY TotalSum DESC, BillingCountry ASC\nLIMIT 5;",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 255,
+    "completion_tokens": 34,
+    "total_tokens": 289,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 255
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "5e588efc3dc11b0a63b89c9e7ee9c51720c0f642bb36b0aea73c3bd8e725a4dd"
+}

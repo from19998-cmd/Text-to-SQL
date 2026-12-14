@@ -1,0 +1,21 @@
+{
+  "question": "K07",
+  "condition": "relevant",
+  "response": "SELECT COUNT(*) AS fully_refunded_invoices\nFROM (\n    SELECT i.InvoiceId\n    FROM Invoice i\n    JOIN Payment p ON i.InvoiceId = p.InvoiceId\n    JOIN Refund r ON i.InvoiceId = r.InvoiceId\n    WHERE p.Status = 'settled'\n      AND r.Status = 'completed'\n    GROUP BY i.InvoiceId\n    HAVING SUM(p.Amount) <= SUM(r.Amount)\n);",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 263,
+    "completion_tokens": 97,
+    "total_tokens": 360,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 263
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "c77883cf6cead82ad8ccfe4d72e70a46ce0f58730e1b1caa334927c49be1db72"
+}

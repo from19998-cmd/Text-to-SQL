@@ -1,0 +1,21 @@
+{
+  "question": "K05",
+  "condition": "schema",
+  "response": "SELECT COUNT(DISTINCT CustomerId) AS active_buyers\nFROM Invoice;",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 242,
+    "completion_tokens": 16,
+    "total_tokens": 258,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 242
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "78eba877e7aad1da50bbc99543ebf76f439fe946f62cbd83655898c0ea0435f8"
+}

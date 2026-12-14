@@ -1,0 +1,64 @@
+{
+  "schema": {
+    "both_correct": [
+      "S01",
+      "S02",
+      "S03",
+      "S04"
+    ],
+    "both_failed": [
+      "K01",
+      "K02",
+      "K03",
+      "K04",
+      "K06",
+      "K07",
+      "K08"
+    ],
+    "gained": [
+      "K05"
+    ]
+  },
+  "schema_and_policy": {
+    "both_correct": [
+      "S01",
+      "S02",
+      "K01"
+    ],
+    "gained": [
+      "S03",
+      "S04",
+      "K05"
+    ],
+    "both_failed": [
+      "K02",
+      "K03",
+      "K04",
+      "K06",
+      "K08"
+    ],
+    "lost": [
+      "K07"
+    ]
+  },
+  "relevant": {
+    "both_correct": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "K01"
+    ],
+    "both_failed": [
+      "K02",
+      "K03",
+      "K04",
+      "K05",
+      "K06",
+      "K08"
+    ],
+    "lost": [
+      "K07"
+    ]
+  }
+}

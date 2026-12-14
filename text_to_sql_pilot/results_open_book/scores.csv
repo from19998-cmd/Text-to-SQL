@@ -1,0 +1,13 @@
+﻿question,kind,condition,finish_reason,base,base_actual,base_expected,split_and_failed,split_and_failed_actual,split_and_failed_expected,refund_and_period,refund_and_period_actual,refund_and_period_expected,robust
+S01,basic,open_book,authored,correct,[[412]],[[412]],correct,[[412]],[[412]],correct,[[412]],[[412]],True
+S02,basic,open_book,authored,correct,[[5]],[[5]],correct,[[5]],[[5]],correct,[[5]],[[5]],True
+S03,basic,open_book,authored,correct,"[[""USA"", 523.06], [""Canada"", 303.96], [""France"", 195.1], [""Brazil"", 190.1], [""Germany"", 156.48]]","[[""USA"", 523.06], [""Canada"", 303.96], [""France"", 195.1], [""Brazil"", 190.1], [""Germany"", 156.48]]",correct,"[[""USA"", 493.36], [""Canada"", 300.99], [""Brazil"", 184.16], [""France"", 182.23], [""Germany"", 156.48]]","[[""USA"", 493.36], [""Canada"", 300.99], [""Brazil"", 184.16], [""France"", 182.23], [""Germany"", 156.48]]",correct,"[[""USA"", 475.54], [""Canada"", 286.14], [""France"", 179.25], [""Brazil"", 171.29], [""Germany"", 154.5]]","[[""USA"", 475.54], [""Canada"", 286.14], [""France"", 179.25], [""Brazil"", 171.29], [""Germany"", 154.5]]",True
+S04,basic,open_book,authored,correct,"[[""Rock"", 835], [""Latin"", 386], [""Metal"", 264], [""Alternative & Punk"", 244], [""Jazz"", 80]]","[[""Rock"", 835], [""Latin"", 386], [""Metal"", 264], [""Alternative & Punk"", 244], [""Jazz"", 80]]",correct,"[[""Rock"", 835], [""Latin"", 386], [""Metal"", 264], [""Alternative & Punk"", 244], [""Jazz"", 80]]","[[""Rock"", 835], [""Latin"", 386], [""Metal"", 264], [""Alternative & Punk"", 244], [""Jazz"", 80]]",correct,"[[""Rock"", 835], [""Latin"", 386], [""Metal"", 264], [""Alternative & Punk"", 244], [""Jazz"", 80]]","[[""Rock"", 835], [""Latin"", 386], [""Metal"", 264], [""Alternative & Punk"", 244], [""Jazz"", 80]]",True
+K01,kpi,open_book,authored,correct,[[412]],[[412]],correct,[[339]],[[339]],correct,[[322]],[[322]],True
+K02,kpi,open_book,authored,correct,[[2328.6]],[[2328.6]],correct,[[1770.39]],[[1770.3899999999999]],correct,[[1699.43]],[[1699.4299999999998]],True
+K03,kpi,open_book,authored,correct,[[37.62]],[[37.62]],correct,[[23.43]],[[23.43]],correct,[[125.4]],[[125.4]],True
+K04,kpi,open_book,authored,correct,[[5.651941747572815]],[[5.651941747572815]],correct,[[4.634528795811518]],[[4.6345287958115176]],correct,[[4.531813333333333]],[[4.531813333333334]],True
+K05,kpi,open_book,authored,correct,[[59]],[[59]],correct,[[59]],[[59]],correct,[[58]],[[58]],True
+K06,kpi,open_book,authored,correct,[[0.0]],[[0]],correct,[[76.23]],[[76.23]],correct,[[76.23]],[[76.23]],True
+K07,kpi,open_book,authored,correct,[[0]],[[0]],correct,[[29]],[[29]],correct,[[33]],[[33]],True
+K08,kpi,open_book,authored,correct,[[4]],[[4]],correct,[[4]],[[4]],correct,[[13]],[[13]],True

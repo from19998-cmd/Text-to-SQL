@@ -1,0 +1,21 @@
+{
+  "question": "K06",
+  "condition": "schema",
+  "response": "SELECT SUM(Total) AS gross_value\nFROM Invoice\nWHERE BillingCountry != (SELECT Country FROM Customer WHERE CustomerId = Invoice.CustomerId);",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 244,
+    "completion_tokens": 29,
+    "total_tokens": 273,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 244
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "05ee589bf8a5d4cf219cd46b718b316a1a8b74a3f178c05b9e8a3664a3b4214c"
+}

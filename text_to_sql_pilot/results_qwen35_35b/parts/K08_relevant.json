@@ -1,0 +1,21 @@
+{
+  "question": "K08",
+  "condition": "relevant",
+  "response": "SELECT COUNT(DISTINCT c.CustomerId) AS new_buyers\nFROM Customer c\nJOIN (\n    SELECT CustomerId, MIN(PaidAt) AS first_payment\n    FROM Payment\n    WHERE Status = 'settled'\n    GROUP BY CustomerId\n) p ON c.CustomerId = p.CustomerId\nWHERE p.first_payment >= '2009-06-01 00:00:00'\n  AND p.first_payment < '2009-07-01 00:00:00';",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 275,
+    "completion_tokens": 119,
+    "total_tokens": 394,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 275
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "257456aff1fb0c693f1841aeaeeed1dcfaa0262f28a614c24729a02c6d032919"
+}

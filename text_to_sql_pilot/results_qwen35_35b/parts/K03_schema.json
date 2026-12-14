@@ -1,0 +1,21 @@
+{
+  "question": "K03",
+  "condition": "schema",
+  "response": "SELECT SUM(P.Amount) AS net_collected_revenue\nFROM Payment P\nJOIN Invoice I ON P.InvoiceId = I.InvoiceId\nWHERE P.Status = 'settled'\n  AND I.InvoiceDate >= '2009-06-01 00:00:00'\n  AND I.InvoiceDate < '2009-07-01 00:00:00'\n  AND P.PaidAt >= '2009-06-01 00:00:00'\n  AND P.PaidAt < '2009-07-01 00:00:00';",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 246,
+    "completion_tokens": 154,
+    "total_tokens": 400,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 246
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "80daa4214ed255b430bf7dd62d09439034ebca1bd2b1c01ea3e4824e8bcc72c9"
+}

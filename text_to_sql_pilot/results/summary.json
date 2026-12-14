@@ -1,0 +1,92 @@
+{
+  "groups": {
+    "schema": {
+      "basic": {
+        "total": 4,
+        "base_correct": 3,
+        "robust_correct": 3,
+        "base_correct_but_edge_failure": 0,
+        "execution_errors": 0
+      },
+      "kpi": {
+        "total": 8,
+        "base_correct": 5,
+        "robust_correct": 0,
+        "base_correct_but_edge_failure": 5,
+        "execution_errors": 1
+      },
+      "all": {
+        "total": 12,
+        "base_correct": 8,
+        "robust_correct": 3,
+        "base_correct_but_edge_failure": 5,
+        "execution_errors": 1
+      }
+    },
+    "schema_and_policy": {
+      "basic": {
+        "total": 4,
+        "base_correct": 2,
+        "robust_correct": 2,
+        "base_correct_but_edge_failure": 0,
+        "execution_errors": 1
+      },
+      "kpi": {
+        "total": 8,
+        "base_correct": 3,
+        "robust_correct": 0,
+        "base_correct_but_edge_failure": 3,
+        "execution_errors": 4
+      },
+      "all": {
+        "total": 12,
+        "base_correct": 5,
+        "robust_correct": 2,
+        "base_correct_but_edge_failure": 3,
+        "execution_errors": 5
+      }
+    }
+  },
+  "paired_robust_outcomes": {
+    "K01": "unchanged_wrong",
+    "K02": "unchanged_wrong",
+    "K03": "unchanged_wrong",
+    "K04": "unchanged_wrong",
+    "K05": "unchanged_wrong",
+    "K06": "unchanged_wrong",
+    "K07": "unchanged_wrong",
+    "K08": "unchanged_wrong",
+    "S01": "unchanged_correct",
+    "S02": "unchanged_correct",
+    "S03": "worsened",
+    "S04": "unchanged_wrong"
+  },
+  "configuration": {
+    "reported_model": "Qwen2.5-Coder-1.5B-Instruct-Q4_K_M",
+    "requests": 24,
+    "question_ids": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "K01",
+      "K02",
+      "K03",
+      "K04",
+      "K05",
+      "K06",
+      "K07",
+      "K08"
+    ],
+    "worlds": [
+      "base",
+      "split_and_failed",
+      "refund_and_period"
+    ],
+    "input_sha256": {
+      "Chinook_Sqlite.sqlite": "bdf635be69850bd3be09c9a2dbeef7ddfb80036bd3ef3381383cd03b61e4a61a",
+      "questions.json": "ab11bfd5a17a67b14f43946a80154f1b75ca88edda176f467b1779b25912d8b1",
+      "prompts.json": "71b7ed41a4913d6354a09963e3f20e238b5b1a4bb4f7026e0631511c2f3e7e6c"
+    }
+  }
+}

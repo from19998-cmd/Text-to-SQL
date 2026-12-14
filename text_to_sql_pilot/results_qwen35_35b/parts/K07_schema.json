@@ -1,0 +1,21 @@
+{
+  "question": "K07",
+  "condition": "schema",
+  "response": "SELECT COUNT(*) AS invoice_count\nFROM Invoice i\nJOIN Refund r ON i.InvoiceId = r.InvoiceId\nWHERE r.Status = 'completed'\n  AND r.Amount = i.Total;",
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 240,
+    "completion_tokens": 42,
+    "total_tokens": 282,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 240
+  },
+  "model": "Qwen/Qwen3.5-35B-A3B",
+  "input_sha256": "f09ba82763a0c6b13a7d11b99a8e1a9344f3102e2b71967d2ee8cdbf46dd6b13"
+}

@@ -1,0 +1,13 @@
+{
+  "system": "You write SQLite queries. Use only the provided schema. Return exactly one read-only SELECT or WITH statement, without prose. Return exactly the requested columns in the requested order. Money values should be accurate to cents.",
+  "schema": "Customer(CustomerId PK, Country); Invoice(InvoiceId PK, CustomerId FK -> Customer.CustomerId, InvoiceDate, BillingCountry, Total); InvoiceLine(InvoiceLineId PK, InvoiceId FK -> Invoice.InvoiceId, TrackId FK -> Track.TrackId, UnitPrice, Quantity); Track(TrackId PK, GenreId FK -> Genre.GenreId); Genre(GenreId PK, Name); Payment(PaymentId PK, InvoiceId FK -> Invoice.InvoiceId, PaidAt, Amount, Status IN ['settled', 'failed', 'pending']); Refund(RefundId PK, InvoiceId FK -> Invoice.InvoiceId, RefundAt, Amount, Status IN ['completed', 'rejected', 'pending']). Timestamps use ISO YYYY-MM-DD HH:MM:SS.",
+  "policies": [
+    "Paid invoice: the sum of its settled Payment amounts is at least its Invoice.Total. More than one payment may contribute.",
+    "Net collected revenue: add settled Payment amounts and subtract completed Refund amounts. For a time window use PaidAt for payments and RefundAt for refunds. Include partial payments.",
+    "Average realized ticket size: average the net collected revenue per invoice over invoices with at least one settled payment, even if net revenue is zero.",
+    "Active buyer: a customer whose net collected revenue across their invoices is strictly positive, at cent precision.",
+    "Cross-border billed sales: sum Invoice.Total when BillingCountry differs from Customer.Country and both are known. Payment status is irrelevant to billed sales.",
+    "Fully refunded invoice: its positive settled payment total is no more than its completed refund total.",
+    "New buyer: a customer whose earliest settled payment, measured by PaidAt across all invoices, falls in the specified period."
+  ]
+}
