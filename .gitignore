@@ -1,0 +1,38 @@
+# Large Databases & Model Weights (never commit to GitHub)
+*.sqlite
+*.sqlite3
+*.db
+*.gguf
+*.bin
+*.pt
+*.pth
+
+# Local Runtime & Archives
+*.zip
+text_to_sql_pilot/.runtime/
+.proposal/
+
+# Raw Downloaded Datasets (fetched via scripts/download_bird_minidev.py)
+data/raw/
+data/databases/
+disambig_poc/data/databases/
+disambig_poc/data/*.jsonl
+disambig_poc/data/*.json
+text_to_sql_pilot/data/*.sqlite
+
+# Logs, Caches & Temporary Outputs
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
