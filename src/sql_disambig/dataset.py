@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import random
-from collections import defaultdict
+import sqlite3
+from collections import Counter, defaultdict
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -43,35 +45,78 @@ def build_frozen_splits(
     dev_size: int = 30,
     test_size: int = 240,
     seed: int = 2026,
-) -> dict[str, list[dict[str, Any]]]:
+) -> dict[str, Any]:
     """Filter valid questions with non-empty `evidence` and create stratified Dev/Test splits."""
-    valid_by_db: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for q in sorted(questions, key=lambda x: x["question_id"]):
+    strata = defaultdict(list)
+    over_budget = []
+    seen = set()
+    for q in sorted(questions, key=lambda item: item["question_id"]):
+        if q["question_id"] in seen:
+            raise ValueError(f"Duplicate question_id: {q['question_id']}")
+        seen.add(q["question_id"])
         if not (q.get("evidence") or "").strip():
             continue
-        db_path = resolve_db_path(q["db_id"], data_dir)
-        if not db_path.exists():
-            continue
-        res = safe_execute(db_path, q["SQL"], max_steps=60000)
-        if res["ok"] and len(res["rows"]) > 0:
-            valid_by_db[q["db_id"]].append(q)
+        db_path = data_dir / "databases" / f"{q['db_id']}.sqlite"
+        if not db_path.is_file():
+            raise FileNotFoundError(db_path)
+        result = safe_execute(db_path, q["SQL"], max_steps=60000)
+        if result["ok"] and result["rows"]:
+            strata[q["db_id"], q["difficulty"]].append(q)
+        elif result["error"] == "interrupted":
+            # Count valid but slow official queries separately from runnable samples.
+            uri = db_path.resolve().as_uri() + "?mode=ro"
+            with closing(sqlite3.connect(uri, uri=True)) as conn:
+                conn.execute("PRAGMA query_only = ON")
+                conn.execute("PRAGMA cache_size = -262144")
+                if conn.execute(q["SQL"]).fetchone() is not None:
+                    over_budget.append(q["question_id"])
+
+    valid_count = sum(map(len, strata.values()))
+    if valid_count < dev_size + test_size:
+        raise ValueError(f"Only {valid_count} valid questions for {dev_size + test_size} slots")
 
     rng = random.Random(seed)
-    dev_set: list[dict[str, Any]] = []
-    pool_remaining: list[dict[str, Any]] = []
+    for group in strata.values():
+        rng.shuffle(group)
 
-    dbs = sorted(valid_by_db.keys())
-    per_db_dev = max(1, dev_size // max(1, len(dbs)))
-    for db in dbs:
-        items = list(valid_by_db[db])
-        rng.shuffle(items)
-        dev_set.extend(items[:per_db_dev])
-        pool_remaining.extend(items[per_db_dev:])
+    def sample(size: int) -> list[dict[str, Any]]:
+        # Fill underrepresented databases first, then difficulties and joint cells.
+        db_counts = Counter()
+        level_counts = Counter()
+        cell_counts = Counter()
+        selected = []
+        for _ in range(size):
+            available = [key for key, items in strata.items() if items]
+            key = min(available, key=lambda cell: (
+                db_counts[cell[0]], level_counts[cell[1]], cell_counts[cell], rng.random()
+            ))
+            selected.append(strata[key].pop())
+            db_counts[key[0]] += 1
+            level_counts[key[1]] += 1
+            cell_counts[key] += 1
+        # Correct residual difficulty imbalance without changing database totals.
+        while level_counts and max(level_counts.values()) - min(level_counts.values()) > 1:
+            high = max(level_counts, key=level_counts.get)
+            low = min(level_counts, key=level_counts.get)
+            for i, item in enumerate(selected):
+                db = item["db_id"]
+                if item["difficulty"] == high and strata.get((db, low)):
+                    strata[db, high].append(item)
+                    selected[i] = strata[db, low].pop()
+                    level_counts[high] -= 1
+                    level_counts[low] += 1
+                    break
+            else:
+                break
+        return sorted(selected, key=lambda q: q["question_id"])
 
-    rng.shuffle(pool_remaining)
-    while len(dev_set) < dev_size and pool_remaining:
-        dev_set.append(pool_remaining.pop(0))
-
-    test_set = sorted(pool_remaining[:test_size], key=lambda x: x["question_id"])
-    dev_set = sorted(dev_set, key=lambda x: x["question_id"])
-    return {"dev": dev_set, "test": test_set}
+    dev = sample(dev_size)
+    test = sample(test_size)
+    assert {q["question_id"] for q in dev}.isdisjoint(q["question_id"] for q in test)
+    assert all((data_dir / "databases" / f"{q['db_id']}.sqlite").is_file() for q in dev + test)
+    return {
+        "dev": dev, "test": test,
+        "valid_count": valid_count + len(over_budget),
+        "eligible_count": valid_count,
+        "over_budget_ids": over_budget,
+    }
