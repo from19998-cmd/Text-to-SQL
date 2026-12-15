@@ -31,6 +31,21 @@ __pycache__/
 venv/
 .env
 
+# Experiment checkpoints, generated previews and detailed dialogues
+results/**
+!results/shadow_benchmark/
+!results/shadow_benchmark/summary.json
+!results/dev_local_7b/
+!results/dev_local_7b/summary.json
+!results/dev_local_7b/meta.json
+!results/dev_local_7b/audit_summary.json
+!results/dev_guard_recheck/
+!results/dev_guard_recheck/summary.json
+!results/dev_guard_recheck/audit_summary.json
+!results/dev_zero_turn/
+!results/dev_zero_turn/summary.json
+*.png
+
 # OS & Editor Files
 .DS_Store
 Thumbs.db
