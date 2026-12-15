@@ -1,0 +1,55 @@
+{
+  "seed": 2026,
+  "valid_count": 498,
+  "eligible_count": 496,
+  "over_budget_ids": [
+    518,
+    701
+  ],
+  "dev": {
+    "count": 30,
+    "by_db": {
+      "california_schools": 3,
+      "card_games": 3,
+      "codebase_community": 2,
+      "debit_card_specializing": 3,
+      "european_football_2": 2,
+      "financial": 3,
+      "formula_1": 3,
+      "student_club": 3,
+      "superhero": 2,
+      "thrombosis_prediction": 3,
+      "toxicology": 3
+    },
+    "by_difficulty": {
+      "challenging": 10,
+      "moderate": 10,
+      "simple": 10
+    },
+    "file": "dev_set.json",
+    "sha256": "ac3d2eaba4810bac454916710d1d7022e8492ff5015d0d5a19b14734c1ebe29d"
+  },
+  "test": {
+    "count": 240,
+    "by_db": {
+      "california_schools": 21,
+      "card_games": 22,
+      "codebase_community": 22,
+      "debit_card_specializing": 22,
+      "european_football_2": 22,
+      "financial": 21,
+      "formula_1": 22,
+      "student_club": 22,
+      "superhero": 22,
+      "thrombosis_prediction": 22,
+      "toxicology": 22
+    },
+    "by_difficulty": {
+      "challenging": 80,
+      "moderate": 80,
+      "simple": 80
+    },
+    "file": "test_set.json",
+    "sha256": "b5aed07867dd94d4e5971e62ef9eaafc17df8a34e438eae781021b0071d0cb8e"
+  }
+}
