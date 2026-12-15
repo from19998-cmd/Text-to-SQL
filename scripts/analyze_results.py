@@ -35,17 +35,19 @@ def analyze(records_path: Path) -> dict:
             "total": n,
             "ex_pct": round(100.0 * correct / n, 2),
             "exec_valid_pct": round(100.0 * valid / n, 2),
+            "step_limit_hits": sum(r["arms"][arm].get("error") == "interrupted" for r in records),
+            "empty_sql": sum(not r["arms"][arm].get("sql", "").strip() for r in records),
             "avg_turns": round(turns / n, 2),
             "w_to_r": w2r,
             "r_to_w": r2w,
         }
 
     if "direct" in summary["arms"] and "oracle" in summary["arms"]:
-        low = summary["arms"]["direct"]["ex_pct"]
-        high = summary["arms"]["oracle"]["ex_pct"]
+        low = summary["arms"]["direct"]["correct"]
+        high = summary["arms"]["oracle"]["correct"]
         gap = high - low
         for arm in arms:
-            rec = round(100.0 * (summary["arms"][arm]["ex_pct"] - low) / gap, 1) if gap > 0 else None
+            rec = round(100.0 * (summary["arms"][arm]["correct"] - low) / gap, 1) if gap > 0 else None
             summary["arms"][arm]["gap_recovery_pct"] = rec
 
     return summary
