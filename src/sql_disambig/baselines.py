@@ -43,10 +43,11 @@ def run_oracle(
 
 
 def run_self_consistency(
-    db_path: Path, schema: str, question: str, endpoint: str, model: str, k: int = 4, api_key: str | None = None
+    db_path: Path, schema: str, question: str, endpoint: str, model: str, k: int = 4, api_key: str | None = None,
+    first_sql: str | None = None,
 ) -> dict[str, Any]:
-    samples: list[str] = []
-    for idx in range(k):
+    samples = [] if first_sql is None else [first_sql]
+    for idx in range(len(samples), k):
         temp = 0.0 if idx == 0 else 0.7
         res = chat_completion(
             endpoint, model, sql_gen_messages(schema, question),
@@ -55,7 +56,7 @@ def run_self_consistency(
         samples.append(extract_sql(res["content"]))
     clustered = cluster_and_diff_hypotheses(db_path, samples)
     best_sql = clustered["ranked_clusters"][0]["rep_sql"] if clustered["ranked_clusters"] else (samples[0] if samples else "")
-    return {"sql": best_sql, "turns": 0, "num_clusters": clustered["num_clusters"]}
+    return {"sql": best_sql, "turns": 0, "samples": samples, "num_clusters": clustered["num_clusters"]}
 
 
 def run_text_only_clarify(
@@ -92,4 +93,5 @@ def run_text_only_clarify(
         "agent_question": agent_q,
         "user_reply": sim["reply"],
         "sql_leak_detected": sim["sql_leak_detected"],
+        "unsupported": sim["unsupported"],
     }

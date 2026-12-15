@@ -1,101 +1,79 @@
-"""[Member B] Programmatic sqlglot AST counterfactual mutator to prevent LLM mode collapse."""
-
-from __future__ import annotations
+"""Bounded SQLite AST probes. Change exactly one node per hypothesis."""
+import re
 
 import sqlglot
 from sqlglot import exp
+from sqlglot.errors import SqlglotError
 
 
-def _is_opaque_code(val: str, question: str) -> bool:
-    """True when an enum code (e.g. 'F', 'P', 'A', 'B') does not appear verbatim as a clear word in the question."""
-    v = val.strip()
-    if not v:
-        return False
-    if len(v) <= 3:
-        # Short code like 'F', 'P', 'SME', 'CZE': check if exact token is absent in question
-        q_tokens = {tok.upper() for tok in question.replace("?", " ").replace(",", " ").split()}
-        return v.upper() not in q_tokens
-    return v.lower() not in question.lower()
-
-
-def generate_ast_counterfactuals(
-    base_sql: str,
-    question: str,
-    enum_map: dict[str, list[str]],
-    max_variants: int = 4,
-) -> list[str]:
-    """Deterministically mutate opaque enum filters, DISTINCT counts, and scale factors via sqlglot AST."""
-    if not base_sql:
+def generate_ast_counterfactuals(base_sql: str, question: str, enum_map: dict[str, list[str]],
+                                 max_variants: int = 4) -> list[str]:
+    if not base_sql or max_variants <= 0:
         return []
+    variants = []
     try:
         tree = sqlglot.parse_one(base_sql, read="sqlite")
-    except Exception:
-        return []
+        if not isinstance(tree, exp.Select):
+            return []
+        enums = {k.casefold(): vals for k, vals in enum_map.items()}
+        aliases = {t.alias_or_name.casefold(): t.name.casefold() for t in tree.find_all(exp.Table)}
+        canonical = tree.sql("sqlite")
 
-    variants: list[str] = []
+        def emit(node, replacement):
+            if len(variants) >= max_variants:
+                return
+            node.replace(replacement)
+            try:
+                sql = tree.sql("sqlite")
+                if sql != canonical and sql not in variants:
+                    variants.append(sql)
+            finally:
+                replacement.replace(node)
 
-    # 1. Opaque Enum Filter Perturbation (e.g., Virtual = 'P' -> 'F', 'V', ...)
-    for eq_node in tree.find_all(exp.EQ):
-        left, right = eq_node.left, eq_node.right
-        if isinstance(left, exp.Column) and isinstance(right, exp.Literal) and right.is_string:
-            col_key = left.name.lower()
-            cur_val = str(right.this)
-            siblings = enum_map.get(col_key, [])
-            if siblings and _is_opaque_code(cur_val, question):
-                for alt in siblings:
-                    if alt != cur_val:
-                        mutated = tree.copy()
-                        for target_eq in mutated.find_all(exp.EQ):
-                            if target_eq.sql("sqlite") == eq_node.sql("sqlite"):
-                                target_eq.set("expression", exp.Literal.string(alt))
-                                break
-                        sql_str = mutated.sql(dialect="sqlite")
-                        if sql_str not in variants and sql_str != base_sql:
-                            variants.append(sql_str)
-                        if len(variants) >= max_variants:
-                            return variants
-
-    # 2. Join Fan-out Deduplication Probe: COUNT(col) -> COUNT(DISTINCT col) when JOIN exists
-    has_join = any(True for _ in tree.find_all(exp.Join))
-    if has_join and len(variants) < max_variants:
-        for cnt in tree.find_all(exp.Count):
-            if not isinstance(cnt.this, exp.Distinct) and isinstance(cnt.this, exp.Column):
-                mutated = tree.copy()
-                for m_cnt in mutated.find_all(exp.Count):
-                    if m_cnt.sql("sqlite") == cnt.sql("sqlite"):
-                        m_cnt.set("this", exp.Distinct(expressions=[m_cnt.this.copy()]))
-                        break
-                sql_str = mutated.sql(dialect="sqlite")
-                if sql_str not in variants and sql_str != base_sql:
-                    variants.append(sql_str)
-                break
-
-    # 3. Monthly / Percentage Scale Probe (e.g., "monthly" AVG(x) vs AVG(x)/12, "percent" ratio vs * 100)
-    q_low = question.lower()
-    select_exprs = tree.expressions
-    if len(select_exprs) == 1 and len(variants) < max_variants:
-        proj = select_exprs[0]
-        inner = proj.this if isinstance(proj, exp.Alias) else proj
-        inner_sql = inner.sql("sqlite")
-        if "monthly" in q_low and "/ 12" not in inner_sql and "/12" not in inner_sql:
-            mutated = tree.copy()
-            target = mutated.expressions[0]
-            scaled = exp.Div(this=(target.this.copy() if isinstance(target, exp.Alias) else target.copy()),
-                             expression=exp.Literal.number(12))
-            if isinstance(target, exp.Alias):
-                target.set("this", scaled)
-            else:
-                mutated.expressions[0] = scaled
-            variants.append(mutated.sql(dialect="sqlite"))
-        elif ("percent" in q_low or "%" in q_low) and "100" not in inner_sql:
-            mutated = tree.copy()
-            target = mutated.expressions[0]
-            scaled = exp.Mul(this=(target.this.copy() if isinstance(target, exp.Alias) else target.copy()),
-                             expression=exp.Literal.number(100.0))
-            if isinstance(target, exp.Alias):
-                target.set("this", scaled)
-            else:
-                mutated.expressions[0] = scaled
-            variants.append(mutated.sql(dialect="sqlite"))
-
-    return variants[:max_variants]
+        for pred in list(tree.find_all(exp.EQ, exp.In)):
+            col = pred.this
+            values = pred.expressions if isinstance(pred, exp.In) else [pred.expression]
+            if not isinstance(col, exp.Column):
+                continue
+            key = col.name.casefold()
+            table = aliases.get(col.table.casefold(), col.table.casefold())
+            options = enums.get(f"{table}.{key}", enums.get(key, []))
+            used = {str(v.this).casefold() for v in values if isinstance(v, exp.Literal)}
+            for lit in list(values):
+                if not isinstance(lit, exp.Literal) or not lit.is_string:
+                    continue
+                if re.search(r"(?<!\w)" + re.escape(str(lit.this)) + r"(?!\w)", question, re.I):
+                    continue
+                for value in options:
+                    if str(value).casefold() not in used:
+                        emit(lit, exp.Literal.string(str(value)))
+        if tree.find(exp.Join):
+            for count in list(tree.find_all(exp.Count)):
+                arg = count.this
+                if isinstance(arg, exp.Column) and not arg.is_star:
+                    emit(arg, exp.Distinct(expressions=[arg.copy()]))
+                elif isinstance(arg, exp.Distinct) and len(arg.expressions) == 1:
+                    emit(arg, arg.expressions[0].copy())
+        for pred in list(tree.find_all(exp.GT, exp.GTE, exp.LT, exp.LTE, exp.EQ)):
+            if not isinstance(pred.expression, exp.Literal) or pred.expression.is_string:
+                continue
+            opposite = {exp.GT: exp.GTE, exp.GTE: exp.GT, exp.LT: exp.LTE, exp.LTE: exp.LT, exp.EQ: exp.NEQ}
+            emit(pred, opposite[type(pred)](this=pred.this.copy(), expression=pred.expression.copy()))
+        for between in list(tree.find_all(exp.Between)):
+            lower = exp.GT(this=between.this.copy(), expression=between.args["low"].copy())
+            upper = exp.LT(this=between.this.copy(), expression=between.args["high"].copy())
+            emit(between, exp.Paren(this=exp.and_(lower, upper)))
+        if not variants and tree.find(exp.Join) and not tree.find(exp.AggFunc):
+            tree.set("distinct", None if tree.args.get("distinct") else exp.Distinct())
+            variants.append(tree.sql("sqlite"))
+        if len(tree.expressions) == 1:
+            proj = tree.expressions[0]
+            inner = proj.this if isinstance(proj, exp.Alias) else proj
+            if inner.find(exp.AggFunc):
+                if "monthly" in question.lower() and not re.search(r"/\s*12\b", inner.sql()):
+                    emit(inner, exp.Div(this=exp.Paren(this=inner.copy()), expression=exp.Literal.number(12.0)))
+                elif ("percent" in question.lower() or "%" in question) and "100" not in inner.sql():
+                    emit(inner, exp.Mul(this=exp.Paren(this=inner.copy()), expression=exp.Literal.number(100.0)))
+    except (SqlglotError, ValueError, TypeError, AttributeError, RecursionError):
+        return variants
+    return variants

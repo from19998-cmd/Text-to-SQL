@@ -24,8 +24,10 @@ def extract_sql(text: str) -> str:
         m = re.search(r"\b(WITH|SELECT)\b.*", cand, flags=re.IGNORECASE | re.DOTALL)
         if m:
             sql = m.group(0).strip()
-            if ";" in sql:
-                sql = sql.split(";")[0].strip()
+            for pos, char in enumerate(sql):
+                if char == ";" and sqlite3.complete_statement(sql[:pos + 1]):
+                    sql = sql[:pos].strip()
+                    break
             return sql
     return ""
 

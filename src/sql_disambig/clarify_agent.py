@@ -28,51 +28,58 @@ def run_ours_disambig(
     enable_equiv_gate: bool = True,
     enable_ast_diff: bool = True,
     max_turns: int = 1,
+    initial_pool: dict | None = None,
 ) -> dict[str, Any]:
     """Full Execution-Guided + AST Disambiguation pipeline with modular ablation toggles."""
     grounding = inspect_db_grounding(db_path, question)
     grounded_ctx = f"Verified Database Value & Join Profile:\n{grounding['profile_text']}"
     exec_target = trial_db if trial_db is not None else db_path
 
-    # 1. Primary grounded hypothesis H0
-    r_h0 = chat_completion(
-        endpoint, model, sql_gen_messages(schema, question, extra_context=grounded_ctx),
-        temperature=0.0, max_tokens=550, api_key=api_key,
-    )
-    h0_sql = extract_sql(r_h0["content"])
-
-    # 2. LLM multi-perspective hypotheses + programmatic sqlglot AST counterfactual probes
-    alt_prompt = (
-        "You are an expert SQLite analyst checking for semantic ambiguities in a user request.\n"
-        f"Database Schema:\n{schema}\n\n"
-        f"{grounded_ctx}\n\n"
-        f"User Question:\n{question}\n\n"
-        "Task:\n"
-        "- Identify plausible domain ambiguities (column choice, categorical code, ratio vs percentage * 100, join scope).\n"
-        "- Always use float division (`1.0 * x / y` or `CAST(x AS REAL) / y`).\n"
-        "- If there is ONLY ONE possible interpretation on this schema, output that single ```sql ... ``` query.\n"
-        "- Otherwise, output up to 3 DISTINCT plausible SQLite queries (each in its own ```sql ... ``` block)."
-    )
-    r_alts = chat_completion(
-        endpoint, model, [{"role": "user", "content": alt_prompt}],
-        temperature=0.3, max_tokens=850, api_key=api_key, seed=202,
-    )
-    hyp_sqls = [h0_sql] + [s for s in extract_multiple_sqls(r_alts["content"]) if s != h0_sql][:3]
-
-    ast_probes: list[str] = []
-    if enable_mutator and h0_sql:
-        ast_probes = generate_ast_counterfactuals(h0_sql, question, grounding["enum_map"], max_variants=4)
-        hyp_sqls.extend(p for p in ast_probes if p not in hyp_sqls)
-
-    if len(hyp_sqls) == 1:
-        r_extra = chat_completion(
+    if initial_pool is not None:
+        hyp_sqls = list(initial_pool["sqls"])
+        h0_sql = hyp_sqls[0]
+        ast_probes = initial_pool["probes"]
+    else:
+        # 1. Primary grounded hypothesis H0
+        r_h0 = chat_completion(
             endpoint, model, sql_gen_messages(schema, question, extra_context=grounded_ctx),
-            temperature=0.6, max_tokens=550, api_key=api_key, seed=203,
+            temperature=0.0, max_tokens=550, api_key=api_key,
         )
-        extra_sql = extract_sql(r_extra["content"])
-        if extra_sql:
-            hyp_sqls.append(extra_sql)
+        h0_sql = extract_sql(r_h0["content"])
 
+        # 2. LLM multi-perspective hypotheses + programmatic sqlglot AST counterfactual probes
+        alt_prompt = (
+            "You are an expert SQLite analyst checking for semantic ambiguities in a user request.\n"
+            f"Database Schema:\n{schema}\n\n"
+            f"{grounded_ctx}\n\n"
+            f"User Question:\n{question}\n\n"
+            "Task:\n"
+            "- Identify plausible domain ambiguities (column choice, categorical code, ratio vs percentage * 100, join scope).\n"
+            "- Always use float division (`1.0 * x / y` or `CAST(x AS REAL) / y`).\n"
+            "- If there is ONLY ONE possible interpretation on this schema, output that single ```sql ... ``` query.\n"
+            "- Otherwise, output up to 3 DISTINCT plausible SQLite queries (each in its own ```sql ... ``` block)."
+        )
+        r_alts = chat_completion(
+            endpoint, model, [{"role": "user", "content": alt_prompt}],
+            temperature=0.3, max_tokens=850, api_key=api_key, seed=202,
+        )
+        hyp_sqls = [h0_sql] + [s for s in extract_multiple_sqls(r_alts["content"]) if s != h0_sql][:3]
+
+        ast_probes: list[str] = []
+        if enable_mutator and h0_sql:
+            ast_probes = generate_ast_counterfactuals(h0_sql, question, grounding["enum_map"], max_variants=4)
+            hyp_sqls.extend(p for p in ast_probes if p not in hyp_sqls)
+
+        if len(hyp_sqls) == 1:
+            r_extra = chat_completion(
+                endpoint, model, sql_gen_messages(schema, question, extra_context=grounded_ctx),
+                temperature=0.6, max_tokens=550, api_key=api_key, seed=203,
+            )
+            extra_sql = extract_sql(r_extra["content"])
+            if extra_sql:
+                hyp_sqls.append(extra_sql)
+
+    pool = {"sqls": hyp_sqls, "probes": ast_probes}
     # 3. Trial execution & equivalence clustering (on shadow sub-DB or full DB)
     diag = cluster_and_diff_hypotheses(
         exec_target,
@@ -87,7 +94,7 @@ def run_ours_disambig(
             "sql": chosen_sql,
             "turns": 0,
             "stop_reason": diag["reason"],
-            "num_hypotheses": len(hyp_sqls),
+            "initial_pool": pool, "num_hypotheses": len(hyp_sqls),
             "num_ast_probes": len(ast_probes),
             "num_clusters": diag["num_clusters"],
             "ambiguity_types": [],
@@ -122,7 +129,8 @@ def run_ours_disambig(
         )
         agent_q = r_ask["content"].strip()
         sim = simulate_user_reply(endpoint, model, question, gold_evidence, agent_q, api_key=api_key)
-        dialogue.append({"question": agent_q, "reply": sim["reply"], "leak": sim["sql_leak_detected"]})
+        dialogue.append({"question": agent_q, "reply": sim["reply"], "leak": sim["sql_leak_detected"],
+                         "unsupported": sim["unsupported"]})
 
     qa_text = "\n".join(f"- Analyst asked: {d['question']}\n- User replied: {d['reply']}" for d in dialogue)
     resolve_ctx = (
@@ -158,7 +166,7 @@ def run_ours_disambig(
         "sql": cur_sql,
         "turns": len(dialogue),
         "stop_reason": diag["reason"],
-        "num_hypotheses": len(hyp_sqls),
+        "initial_pool": pool, "num_hypotheses": len(hyp_sqls),
         "num_ast_probes": len(ast_probes),
         "num_clusters": diag["num_clusters"],
         "ambiguity_types": diag["ambiguity_types"],

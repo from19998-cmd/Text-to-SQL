@@ -47,7 +47,7 @@ def inspect_db_grounding(db_path: Path, question: str, max_enum_card: int = 20) 
 
             for col in conn.execute(f"PRAGMA table_info({qtbl})").fetchall():
                 cname, ctype = col[1], (col[2] or "").upper()
-                if not any(t in ctype for t in ("CHAR", "TEXT", "CLOB", "")):
+                if ctype and not any(t in ctype for t in ("CHAR", "TEXT", "CLOB")):
                     continue
                 qcol = f"`{cname}`"
                 try:
@@ -70,7 +70,7 @@ def inspect_db_grounding(db_path: Path, question: str, max_enum_card: int = 20) 
                     for kw in keywords[:6]:
                         try:
                             m_rows = conn.execute(
-                                f"SELECT DISTINCT {qcol} FROM {qtbl} WHERE LOWER({qcol}) LIKE ? LIMIT 4",
+                                f"SELECT DISTINCT {qcol} FROM (SELECT {qcol} FROM {qtbl} LIMIT 5000) WHERE LOWER({qcol}) LIKE ? LIMIT 4",
                                 (f"%{kw}%",),
                             ).fetchall()
                             for mr in m_rows:

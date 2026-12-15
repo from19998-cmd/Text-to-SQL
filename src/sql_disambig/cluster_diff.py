@@ -20,7 +20,7 @@ def dedup_sqls_by_ast(sql_list: list[str]) -> list[str]:
         if not sql or not sql.strip():
             continue
         try:
-            canon = sqlglot.parse_one(sql, read="sqlite").sql(dialect="sqlite").lower()
+            canon = sqlglot.parse_one(sql, read="sqlite").sql(dialect="sqlite")
         except Exception:
             canon = " ".join(sql.lower().split())
         if canon not in seen:
@@ -119,7 +119,7 @@ def cluster_and_diff_hypotheses(
         }
 
     # Ablation-controllable Zero-Turn Equivalence Gate
-    if enable_equiv_gate and len(non_empty) == 1 and len(ranked) == 1 and len(deduped) >= 2:
+    if enable_equiv_gate and len(non_empty) == 1 and len(ranked) == 1 and ranked[0]["count"] == len(deduped) >= 2:
         return {
             "needs_clarification": False,
             "reason": "UNANIMOUS_EXECUTION_EQUIVALENCE",
@@ -132,16 +132,16 @@ def cluster_and_diff_hypotheses(
 
     if len(non_empty) == 0:
         rep = ranked[0]
+        report = f"Candidate SQLs returned empty/zero results {rep['preview']}."
+        if enable_ast_diff:
+            report += f" Literals: {sorted(rep['ast']['literals'])}; Columns: {sorted(rep['ast']['columns'])}."
         return {
             "needs_clarification": True,
             "reason": "EMPTY_OR_ZERO_RESULT_TRAP",
             "num_clusters": len(ranked),
             "ranked_clusters": ranked,
             "ambiguity_types": ["VALUE_OR_THRESHOLD"],
-            "ast_diff_report": (
-                f"Candidate SQLs returned empty/zero results {rep['preview']}. "
-                f"Literals: {sorted(rep['ast']['literals'])}; Columns: {sorted(rep['ast']['columns'])}."
-            ),
+            "ast_diff_report": report,
             "trial_latency_ms": round(total_trial_ms, 2),
         }
 

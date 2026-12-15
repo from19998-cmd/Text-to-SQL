@@ -31,7 +31,7 @@ def chat_completion(
     retries: int = 2,
 ) -> dict[str, Any]:
     """Send a chat completion request with automatic retry on transient network/rate errors."""
-    key = resolve_api_key(api_key)
+    key = None if endpoint.startswith("http://127.0.0.1:") else resolve_api_key(api_key)
     payload: dict[str, Any] = {
         "model": model,
         "messages": messages,
