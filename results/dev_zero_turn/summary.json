@@ -1,0 +1,16 @@
+{
+  "num_questions": 30,
+  "arms": {
+    "ours": {
+      "correct": 10,
+      "total": 30,
+      "ex_pct": 33.33,
+      "exec_valid_pct": 90.0,
+      "step_limit_hits": 0,
+      "empty_sql": 0,
+      "avg_turns": 0.0,
+      "w_to_r": 0,
+      "r_to_w": 0
+    }
+  }
+}

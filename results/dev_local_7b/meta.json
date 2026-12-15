@@ -1,0 +1,21 @@
+{
+  "run_name": "dev_local_7b",
+  "split": "dev",
+  "num_questions": 30,
+  "model": "Qwen2.5-Coder-7B-Instruct-Q4_K_M",
+  "arms": [
+    "direct",
+    "sc",
+    "text_clarify",
+    "ours",
+    "oracle"
+  ],
+  "ablations": {
+    "no_mutator": false,
+    "no_equiv_gate": false,
+    "no_ast_diff": false,
+    "use_shadow_db": false
+  },
+  "max_turns": 1,
+  "elapsed_seconds": 1428.9
+}

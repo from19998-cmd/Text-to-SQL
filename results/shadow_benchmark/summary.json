@@ -1,0 +1,142 @@
+{
+  "financial": {
+    "build_ms": 841.39,
+    "full_ms": 2.456254166721313,
+    "shadow_ms": 0.44922916678539576,
+    "speedup": 5.4677085735501825,
+    "repeats": 3,
+    "retained": 8,
+    "nonempty": 8,
+    "retention": 1.0,
+    "agreements": 3,
+    "comparable": 3,
+    "agreement": 1.0,
+    "details": [
+      {
+        "id": 92,
+        "queries": 4,
+        "conflicts": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": 149,
+        "queries": 2,
+        "conflicts": [
+          false,
+          false
+        ]
+      },
+      {
+        "id": 152,
+        "queries": 2,
+        "conflicts": [
+          false,
+          false
+        ]
+      }
+    ]
+  },
+  "european_football_2": {
+    "build_ms": 6009.06,
+    "full_ms": 123.43135333382331,
+    "shadow_ms": 0.494273333606543,
+    "speedup": 249.72286575362472,
+    "repeats": 3,
+    "retained": 2,
+    "nonempty": 5,
+    "retention": 0.4,
+    "agreements": 1,
+    "comparable": 2,
+    "agreement": 0.5,
+    "details": [
+      {
+        "id": 1091,
+        "queries": 2,
+        "conflicts": [
+          false,
+          false
+        ]
+      },
+      {
+        "id": 1114,
+        "queries": 3,
+        "conflicts": [
+          true,
+          false
+        ]
+      }
+    ]
+  },
+  "codebase_community": {
+    "build_ms": 374.17,
+    "full_ms": 309.0514833334055,
+    "shadow_ms": 1.0847166669615642,
+    "speedup": 284.91447835783686,
+    "repeats": 3,
+    "retained": 4,
+    "nonempty": 4,
+    "retention": 1.0,
+    "agreements": 1,
+    "comparable": 2,
+    "agreement": 0.5,
+    "details": [
+      {
+        "id": 687,
+        "queries": 2,
+        "conflicts": [
+          false,
+          false
+        ]
+      },
+      {
+        "id": 707,
+        "queries": 2,
+        "conflicts": [
+          true,
+          false
+        ]
+      }
+    ]
+  },
+  "card_games": {
+    "build_ms": 5378.24,
+    "full_ms": 147.77786666683016,
+    "shadow_ms": 0.7029222222425031,
+    "speedup": 210.2335962510627,
+    "repeats": 3,
+    "retained": 4,
+    "nonempty": 6,
+    "retention": 0.6666666666666666,
+    "agreements": 3,
+    "comparable": 3,
+    "agreement": 1.0,
+    "details": [
+      {
+        "id": 422,
+        "queries": 2,
+        "conflicts": [
+          true,
+          true
+        ]
+      },
+      {
+        "id": 484,
+        "queries": 2,
+        "conflicts": [
+          false,
+          false
+        ]
+      },
+      {
+        "id": 487,
+        "queries": 2,
+        "conflicts": [
+          false,
+          false
+        ]
+      }
+    ]
+  }
+}
