@@ -4,10 +4,24 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import time
+from http.client import IncompleteRead, RemoteDisconnected
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+SJTU_ENDPOINT = "https://models.sjtu.edu.cn/api/v1/chat/completions"
+_gate = threading.Lock()
+_next_request = 0.0
+
+
+def _pace_sjtu() -> None:
+    """Share the gateway's ten-request budget across all experiment workers."""
+    global _next_request
+    with _gate:
+        time.sleep(max(0, _next_request - time.monotonic()))
+        _next_request = time.monotonic() + 6.2
 
 
 def resolve_api_key(explicit_key: str | None = None) -> str | None:
@@ -42,6 +56,12 @@ def chat_completion(
     }
     if "siliconflow" in endpoint.lower() and "qwen3" in model.lower():
         payload["enable_thinking"] = False
+    sjtu = endpoint == SJTU_ENDPOINT
+    if sjtu:
+        payload["chat_template_kwargs"] = {"enable_thinking": False}
+        payload["max_tokens"] = 4096
+        if retries:
+            retries = max(retries, 6)
 
     headers = {"Content-Type": "application/json"}
     if key:
@@ -52,8 +72,10 @@ def chat_completion(
 
     for attempt in range(retries + 1):
         try:
+            if sjtu:
+                _pace_sjtu()
             req = Request(endpoint, data=body, headers=headers)
-            with urlopen(req, timeout=180) as resp:
+            with urlopen(req, timeout=600 if sjtu else 180) as resp:
                 data = json.load(resp)
             choice = data["choices"][0]
             return {
@@ -61,11 +83,17 @@ def chat_completion(
                 "finish_reason": choice.get("finish_reason"),
                 "usage": data.get("usage", {}),
             }
-        except (HTTPError, URLError, TimeoutError) as exc:
+        except (HTTPError, URLError, TimeoutError, RemoteDisconnected, IncompleteRead, ConnectionResetError) as exc:
+            if not sjtu and not isinstance(exc, (HTTPError, URLError, TimeoutError)):
+                raise
             last_err = exc
             if isinstance(exc, HTTPError) and exc.code in (400, 401, 403, 404):
                 raise
             if attempt < retries:
+                if sjtu and isinstance(exc, HTTPError) and exc.code == 429:
+                    delay = exc.headers.get("Retry-After", "")
+                    time.sleep(int(delay) if delay.isdigit() else 60)
+                    continue
                 time.sleep(2.0 * (attempt + 1))
 
     raise RuntimeError(f"LLM request failed after {retries + 1} attempts: {last_err}")
