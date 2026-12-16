@@ -1,0 +1,10 @@
+{
+  "turns": 194,
+  "questions": 194,
+  "guard_triggered": 3,
+  "unsupported_blocked": 17,
+  "sql_or_alias_candidates": 9,
+  "scope_candidates": 4,
+  "abstentions": 63,
+  "review_required": 12
+}

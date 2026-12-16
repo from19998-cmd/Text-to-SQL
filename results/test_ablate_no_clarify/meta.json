@@ -1,0 +1,18 @@
+{
+  "run_name": "test_ablate_no_clarify",
+  "split": "test",
+  "num_questions": 240,
+  "model": "qwen3.8-27b",
+  "reuse_hypotheses_from": "test_qwen38_main",
+  "arms": [
+    "ours"
+  ],
+  "ablations": {
+    "no_mutator": false,
+    "no_equiv_gate": false,
+    "no_ast_diff": false,
+    "use_shadow_db": false
+  },
+  "max_turns": 0,
+  "elapsed_seconds": 162.1
+}

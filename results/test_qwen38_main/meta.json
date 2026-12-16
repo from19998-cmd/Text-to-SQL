@@ -1,0 +1,22 @@
+{
+  "run_name": "test_qwen38_main",
+  "split": "test",
+  "num_questions": 240,
+  "model": "qwen3.8-27b",
+  "reuse_hypotheses_from": null,
+  "arms": [
+    "direct",
+    "sc",
+    "text_clarify",
+    "ours",
+    "oracle"
+  ],
+  "ablations": {
+    "no_mutator": false,
+    "no_equiv_gate": false,
+    "no_ast_diff": false,
+    "use_shadow_db": false
+  },
+  "max_turns": 1,
+  "elapsed_seconds": 21067.1
+}
