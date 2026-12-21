@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+from pathlib import Path
 import os
 import threading
 import time
@@ -13,6 +15,15 @@ from urllib.request import Request, urlopen
 
 SJTU_ENDPOINT = "https://models.sjtu.edu.cn/api/v1/chat/completions"
 _gate = threading.Lock()
+_checkpoint = threading.local()
+
+
+def set_request_directory(path: Path):
+    """Isolate successful calls by run and question, including seed in the key."""
+    _checkpoint.path = path
+
+
+
 _next_request = 0.0
 
 
@@ -68,6 +79,13 @@ def chat_completion(
         headers["Authorization"] = f"Bearer {key}"
 
     body = json.dumps(payload).encode("utf-8")
+    directory = getattr(_checkpoint, "path", None)
+    cache = None
+    if sjtu and directory:
+        directory.mkdir(exist_ok=True, parents=True)
+        cache = directory / (hashlib.sha256(body).hexdigest() + ".json")
+        if cache.exists():
+            return json.loads(cache.read_bytes())
     last_err: Exception | None = None
 
     for attempt in range(retries + 1):
@@ -78,15 +96,22 @@ def chat_completion(
             with urlopen(req, timeout=600 if sjtu else 180) as resp:
                 data = json.load(resp)
             choice = data["choices"][0]
-            return {
+            result = {
                 "content": (choice["message"].get("content") or "").strip(),
                 "finish_reason": choice.get("finish_reason"),
                 "usage": data.get("usage", {}),
             }
+            if cache:
+                temp = cache.with_suffix(".tmp")
+                temp.write_text(json.dumps(result), encoding="utf-8")
+                temp.replace(cache)
+            return result
         except (HTTPError, URLError, TimeoutError, RemoteDisconnected, IncompleteRead, ConnectionResetError) as exc:
             if not sjtu and not isinstance(exc, (HTTPError, URLError, TimeoutError)):
                 raise
             last_err = exc
+            if sjtu:
+                print(f"SJTU attempt {attempt+1}: {type(exc).__name__} {getattr(exc, 'code', '')}", flush=True)
             if isinstance(exc, HTTPError) and exc.code in (400, 401, 403, 404):
                 raise
             if attempt < retries:

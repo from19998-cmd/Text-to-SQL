@@ -113,11 +113,7 @@ def result_signature(rows: list[tuple[Any, ...]]) -> str:
 
 
 def is_empty_or_null_result(rows: list[tuple[Any, ...]]) -> bool:
-    if not rows:
-        return True
-    if len(rows) == 1 and all(c is None or c == 0 for c in rows[0]):
-        return True
-    return False
+    return all(c is None for row in rows for c in row)
 
 
 def bird_ex_match(pred_rows: list[tuple[Any, ...]], gold_rows: list[tuple[Any, ...]]) -> bool:

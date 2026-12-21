@@ -62,10 +62,15 @@ def audit(records):
                                        pair["question"], pair["reply"])
                 rows.append(dict(question_id=record["question_id"], arm=arm, turn=turn,
                                  question=pair["question"], reply=pair["reply"],
+                                 raw_reply=pair.get("raw_reply"), unrelated=pair.get("unrelated", False),
+                                 valid=pair.get("valid"),
                                  guard_triggered=pair.get("leak", False), unsupported_blocked=pair.get("unsupported", False),
                                  flags=flags, new_terms=novel))
     return {
         "turns": len(rows),
+        "unrelated": sum(r["unrelated"] for r in rows),
+        "blocked": sum(r["guard_triggered"] or r["unsupported_blocked"] or r["unrelated"] for r in rows),
+        "valid": sum(r["valid"] is True for r in rows),
         "questions": len({r["question_id"] for r in rows}),
         "guard_triggered": sum(r["guard_triggered"] for r in rows),
         "unsupported_blocked": sum(r["unsupported_blocked"] for r in rows),

@@ -1,0 +1,13 @@
+{
+  "turns": 78,
+  "unrelated": 0,
+  "blocked": 43,
+  "valid": 8,
+  "questions": 78,
+  "guard_triggered": 5,
+  "unsupported_blocked": 42,
+  "sql_or_alias_candidates": 1,
+  "scope_candidates": 1,
+  "abstentions": 70,
+  "review_required": 2
+}

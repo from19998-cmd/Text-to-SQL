@@ -12,9 +12,9 @@ from matplotlib.ticker import PercentFormatter
 
 from analyze_results import analyze
 
-LABELS = {"direct": "直接生成", "sc": "自一致投票", "text_clarify": "文本追问",
+LABELS = {"direct": "直接生成", "sc": "自一致投票", "grounded_sc": "接地投票", "text_clarify": "文本追问",
           "ours": "执行引导消歧", "oracle": "完整口径"}
-COLORS = ["#61748A", "#4C8DB5", "#BD762C", "#007D70", "#7155A4"]
+COLORS = ["#61748A", "#4C8DB5", "#9E526B", "#BD762C", "#007D70", "#7155A4"]
 AMB = {"COLUMN_MAPPING": "列映射", "VALUE_OR_THRESHOLD": "取值与阈值",
        "FORMULA_OR_AGGREGATION": "公式与聚合", "JOIN_OR_SCOPE": "连接与范围"}
 
@@ -77,7 +77,7 @@ def render(main, extra, benchmark, dest):
     fig, ax = panel(f"追问成本与执行准确率    |    {tag}", 1)
     for i, key in enumerate(keys):
         turns = stats[key]["avg_turns"]
-        ax.scatter(turns, scores[i], color=COLORS[i], s=135, marker=["o", "s", "^", "D", "X"][i],
+        ax.scatter(turns, scores[i], color=COLORS[i], s=135, marker=["o", "s", "^", "D", "X", "P"][i],
                    label=f"{names[i]}    {turns:.2f} 轮    {scores[i]:.1f}%", alpha=.85)
     ax.set(xlabel="平均追问轮次", ylabel="执行准确率 EX", ylim=(0, min(110, max(scores) + 15)))
     ax.yaxis.set_major_formatter(PercentFormatter(100))
@@ -89,7 +89,7 @@ def render(main, extra, benchmark, dest):
     levels = ["simple", "moderate", "challenging"]
     for i, key in enumerate(keys):
         groups = [[r["arms"][key]["ex"] for r in records if r["difficulty"].lower() == level] for level in levels]
-        left.bar([j + (i-2)*.15 for j in range(3)], [100*mean(g) if g else float("nan") for g in groups],
+        left.bar([j + (i-(len(keys)-1)/2)*.15 for j in range(3)], [100*mean(g) if g else float("nan") for g in groups],
                  width=.14, color=COLORS[i], label=names[i])
     left.set_xticks(range(3), [s.title() for s in levels])
     left.set_title("各难度执行准确率")
@@ -106,7 +106,7 @@ def render(main, extra, benchmark, dest):
         rows = json.loads((run / "records.json").read_bytes())
         if sorted(r["question_id"] for r in rows) != sorted(r["question_id"] for r in records):
             raise ValueError(f"Unpaired ablation: {run}")
-        switches = {"no_mutator": "关变异", "no_equiv_gate": "关等价门",
+        switches = {"no_conservative_update": "关保守更新", "no_mutator": "关变异", "no_equiv_gate": "关等价门",
                     "no_ast_diff": "关差分", "use_shadow_db": "抽样库"}
         active = [v for k, v in switches.items() if meta["ablations"].get(k)]
         if meta.get("max_turns") == 0:
@@ -125,7 +125,7 @@ def render(main, extra, benchmark, dest):
         right.set_yscale("log")
         right.margins(y=.22)
         right.set_xticks(range(len(data)), [s.replace("_", "\n", 1) for s in data], fontsize=9)
-        right.set_title("单次试跑均值（毫秒，对数轴，另计建库）")
+        right.set_title("开发集基准 · 单次试跑均值（毫秒，对数轴，另计建库）")
         right.legend(frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(.5, -.15))
     else:
         right.set_axis_off()

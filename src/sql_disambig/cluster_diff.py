@@ -12,21 +12,23 @@ from sqlglot import exp
 from .executor import is_empty_or_null_result, result_signature, safe_execute
 
 
-def dedup_sqls_by_ast(sql_list: list[str]) -> list[str]:
-    """Deduplicate candidate SQLs that normalize to the same sqlglot AST syntax."""
-    seen: set[str] = set()
-    unique: list[str] = []
-    for sql in sql_list:
+def weighted_sqls(samples, probes):
+    # Preserve insertion order for deterministic ties. Never fold literal case.
+    groups = {}
+    for sql, vote in [(s, 1) for s in samples] + [(s, 0) for s in probes]:
         if not sql or not sql.strip():
             continue
         try:
-            canon = sqlglot.parse_one(sql, read="sqlite").sql(dialect="sqlite")
+            key = sqlglot.parse_one(sql, read="sqlite").sql(dialect="sqlite")
         except Exception:
-            canon = " ".join(sql.lower().split())
-        if canon not in seen:
-            seen.add(canon)
-            unique.append(sql)
-    return unique
+            key = sql
+        entry = groups.setdefault(key, [sql, 0])
+        entry[1] += vote
+    return groups.values()
+
+
+def dedup_sqls_by_ast(sql_list: list[str]) -> list[str]:
+    return [sql for sql, _ in weighted_sqls(sql_list, ())]
 
 
 def extract_ast_features(sql: str) -> dict[str, set[str]]:
@@ -72,13 +74,14 @@ def cluster_and_diff_hypotheses(
     candidate_sqls: list[str],
     enable_equiv_gate: bool = True,
     enable_ast_diff: bool = True,
+    probes=(),
 ) -> dict[str, Any]:
     """Trial-execute candidate SQLs, cluster by execution equivalence, and extract sqlglot AST diffs."""
-    deduped = dedup_sqls_by_ast(candidate_sqls)
+    deduped = weighted_sqls(candidate_sqls, probes)
     clusters: dict[str, dict[str, Any]] = {}
     total_trial_ms = 0.0
 
-    for sql in deduped:
+    for sql, votes in deduped:
         res = safe_execute(db_target, sql)
         total_trial_ms += res["latency_ms"]
         if not res["ok"]:
@@ -97,7 +100,7 @@ def cluster_and_diff_hypotheses(
                 "preview": preview,
                 "ast": extract_ast_features(sql),
             }
-        clusters[sig]["count"] += 1
+        clusters[sig]["count"] += votes
         clusters[sig]["all_sqls"].append(sql)
 
     ranked = sorted(
@@ -118,26 +121,22 @@ def cluster_and_diff_hypotheses(
             "trial_latency_ms": round(total_trial_ms, 2),
         }
 
-    # Ablation-controllable Zero-Turn Equivalence Gate
-    if enable_equiv_gate and len(non_empty) == 1 and len(ranked) == 1 and ranked[0]["count"] == len(deduped) >= 2:
-        return {
-            "needs_clarification": False,
-            "reason": "UNANIMOUS_EXECUTION_EQUIVALENCE",
-            "num_clusters": 1,
-            "ranked_clusters": ranked,
-            "ambiguity_types": [],
-            "ast_diff_report": "All distinct SQL hypotheses returned identical execution results.",
-            "trial_latency_ms": round(total_trial_ms, 2),
-        }
+    support = [c["count"] for c in non_empty if c["count"]]
+    if enable_equiv_gate and support and max(support) >= 3 and not (
+            support == [4] and len(non_empty) > 1):
+        return dict(needs_clarification=False, reason="STRONG_CONSENSUS",
+                    num_clusters=len(ranked), ranked_clusters=ranked,
+                    ambiguity_types=[], ast_diff_report="Strong natural consensus.",
+                    trial_latency_ms=round(total_trial_ms, 2))
 
     if len(non_empty) == 0:
         rep = ranked[0]
-        report = f"Candidate SQLs returned empty/zero results {rep['preview']}."
+        report = f"Candidate SQLs returned empty/null results {rep['preview']}."
         if enable_ast_diff:
             report += f" Literals: {sorted(rep['ast']['literals'])}; Columns: {sorted(rep['ast']['columns'])}."
         return {
             "needs_clarification": True,
-            "reason": "EMPTY_OR_ZERO_RESULT_TRAP",
+            "reason": "EMPTY_OR_NULL_RESULT_TRAP",
             "num_clusters": len(ranked),
             "ranked_clusters": ranked,
             "ambiguity_types": ["VALUE_OR_THRESHOLD"],

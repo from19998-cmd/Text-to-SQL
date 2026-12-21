@@ -37,6 +37,7 @@ def analyze(records_path: Path) -> dict:
             "exec_valid_pct": round(100.0 * valid / n, 2),
             "step_limit_hits": sum(r["arms"][arm].get("error") == "interrupted" for r in records),
             "empty_sql": sum(not r["arms"][arm].get("sql", "").strip() for r in records),
+            "ask_pct": round(100 * sum(r["arms"][arm]["turns"] > 0 for r in records) / n, 2),
             "avg_turns": round(turns / n, 2),
             "w_to_r": w2r,
             "r_to_w": r2w,

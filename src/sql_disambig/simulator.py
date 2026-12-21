@@ -9,16 +9,52 @@ SQL_LEAK_PATTERN = re.compile(
     r"\b(?:SELECT|(?:INNER|LEFT|RIGHT|CROSS)\s+JOIN|(?:GROUP|ORDER)\s+BY|HAVING|"
     r"IS\s+(?:NOT\s+)?NULL|CASE\s+WHEN|UNION|DISTINCT)\b|"
     r"\b(?:COUNT|SUM|AVG|CAST|IIF|MIN|MAX|SUBSTR|STRFTIME|COALESCE)\s*\(|"
-    r"\b(?:T\d+|[a-z])\s*\.\s*(?=[a-z_\x60\[])|\b[a-z_]\w*\.(?=[a-z_\x60\[])|\x60|<>|!=",
+    r"\b(?:T\d+|[a-z])\s*\.\s*(?=[a-z_\x60\[])|\b[a-z_]\w*\.(?=[a-z_\x60\[])|\b\w+\s*(?:[<>]=?|=)\s*\S|\b\w+\s+(?:LIKE|IN)\s*[\x27\x22(]|<>|!=",
     flags=re.IGNORECASE,
 )
 
 
-def unsupported_detail(question: str, evidence: str, reply: str) -> bool:
-    """Flag new names, quoted values and numbers absent from the user's own sources."""
-    context = (question + " " + evidence).casefold()
-    facts = re.findall(r'(?<=[a-z,] )[A-Z][a-z]{2,}\b|\b\d+(?:\.\d+)?\b|["\x60][^"\x60]+["\x60]', reply)
-    return any(value.strip('"\x60').casefold() not in context for value in facts)
+REFUSAL = "I cannot clarify that further."
+STOP = set(("a an the and of in on to for by that this it does is are as be or do you i should "
+            "would could what which when where how with from about please can if so mean means "
+            "refer refers specifically referring use using defined includes include only yes no "
+            "based value values stored exactly corresponds represented any its formula calculated result specific list field level indicated being code category range symbol greater less than above below equal to plus sign must both at least most").split())
+
+
+def terms(text):
+    return {w.removesuffix("s") for w in re.findall(r"[a-z0-9]+|[∞*]", text.lower()) if w not in STOP}
+
+
+def unsupported_detail(question, evidence, reply):
+    source = question + " " + evidence
+    facts = re.findall(r"(?<!\w)['\"]([^'\"]+)['\"]", reply)
+    numbers = r"\b\d+(?:\.\d+)?\b"
+    def normalize(text):
+        return re.sub(r"\s+", " ", text.lower().replace("biggest", "highest").replace("smallest", "lowest"))
+
+    source = normalize(source).replace("is not null", "is not null present").replace("is null", "is null missing")
+    return (any(v and normalize(v) not in source for v in facts)
+            or any(not re.search(r"\b"+v+r"\b", question+" "+evidence) for v in re.findall(r"\b[A-Z]\b", reply))
+            or bool(set(re.findall(numbers, reply)) - set(re.findall(numbers, source)))
+            or bool(terms(normalize(reply)) - terms(source)))
+
+
+def screen(question, evidence, ask, raw):
+    reply = raw.replace("\x60", "").strip()
+    leak = bool(SQL_LEAK_PATTERN.search(reply) or "\x60" * 3 in raw)
+    refused = not reply or bool(re.search(
+        r"cannot|can't|unable|not (?:sure|specified|provided|available|covered)|don't know|"
+        r"no (?:further|additional)|insufficient|unclear|unspecified", reply, re.I))
+    answer = terms(reply) | set(re.findall(r"\b[A-Z]\b", reply))
+    # A code can answer an implicit question via the same definition.
+    linked = any(answer & (terms(part) | set(re.findall(r"\b[A-Z]\b", part)))
+                 and terms(ask) & terms(part) for part in evidence.split(";"))
+    unrelated = not (answer & terms(ask) or linked)
+    unsupported = not refused and unsupported_detail(question, evidence, reply)
+    valid = bool(answer) and not (refused or leak or unrelated or unsupported)
+    return dict(raw_reply=raw, reply=reply if valid else REFUSAL, leak=leak,
+                sql_leak_detected=leak, unsupported=unsupported, unrelated=unrelated and not refused,
+                refused=refused, valid=valid)
 
 
 def simulate_user_reply(
@@ -40,7 +76,9 @@ def simulate_user_reply(
         "1. ONLY answer the specific ambiguity or definition that the analyst explicitly asks about.\n"
         "2. If the analyst asks about something NOT covered in your private notes (such as generic sorting or formatting), "
         "say 'I cannot clarify that further.' Never volunteer unasked rules, formulas or additional filters.\n"
-        "3. Reply in 1-2 plain business English sentences. NEVER write SQL code or database table aliases."
+        "3. Reply in 1-2 plain business English sentences. Use the original words and values. Explain comparisons in words, "
+        "for example 'above' or 'at least', and say 'missing' or 'present' for null checks. "
+        "Never use SQL, operators, aliases, examples or invented numbers. If only one part is supported, answer only that part."
     )
     user_msg = (
         f"Your Original Question:\n{question}\n\n"
@@ -56,9 +94,4 @@ def simulate_user_reply(
         max_tokens=160,
         api_key=api_key,
     )
-    reply = res["content"]
-    leaked = bool(SQL_LEAK_PATTERN.search(reply))
-    unsupported = unsupported_detail(question, gold_evidence, reply)
-    if leaked or unsupported:
-        reply = "I cannot clarify that further."
-    return {"reply": reply, "sql_leak_detected": leaked, "unsupported": unsupported}
+    return screen(question, gold_evidence, agent_question, res["content"])

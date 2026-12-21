@@ -38,10 +38,12 @@ from sql_disambig.baselines import (  # noqa: E402
 from sql_disambig.clarify_agent import run_ours_disambig  # noqa: E402
 from sql_disambig.dataset import resolve_db_path  # noqa: E402
 from sql_disambig.executor import bird_ex_match, safe_execute  # noqa: E402
-from sql_disambig.llm_client import resolve_api_key  # noqa: E402
+from sql_disambig.llm_client import resolve_api_key, set_request_directory  # noqa: E402
 from sql_disambig.shadow_db import build_shadow_sqlite  # noqa: E402
 
-ALL_ARMS = ("direct", "sc", "text_clarify", "ours", "oracle")
+from sql_disambig.grounder import inspect_db_grounding
+
+ALL_ARMS = ("direct", "sc", "grounded_sc", "text_clarify", "ours", "oracle")
 
 
 @contextmanager
@@ -121,16 +123,42 @@ def evaluate_item(
         if args.use_shadow_db and "ours" in arms:
             shadow_conn, shadow_stats = build_shadow_sqlite(db_path, max_rows_per_table=args.shadow_rows)
 
+        qid = item["question_id"]
+        old = args.v1.get(qid, {})
+        source = args.source.get(qid, {})
+        prior = source.get("ours")
+        grounded = source.get("grounded_sc")
         for arm in arms:
-            if arm == "direct":
+            if arm in ("direct", "oracle") and old:
+                out = old[arm]
+                check = grade_prediction(db_path, out["sql"], gold_rows)
+                if any(check[k] != out[k] for k in ("exec_ok", "ex", "error")):
+                    raise ValueError(f"V1 grade mismatch {qid} {arm}")
+                rec["arms"][arm] = out
+                continue
+            if arm == "grounded_sc" or (arm == "text_clarify" and grounded is None):
+                profile = inspect_db_grounding(db_path, item["question"])["profile_text"]
+                grounded = run_self_consistency(db_path, schema, item["question"], args.endpoint,
+                    args.model, api_key=api_key, context="Verified Database Value & Join Profile:\n"+profile)
+            if arm == "grounded_sc":
+                out = grounded
+            elif arm == "direct":
                 out = run_direct(schema, item["question"], args.endpoint, args.model, api_key)
             elif arm == "oracle":
                 out = run_oracle(schema, item["question"], item["evidence"], args.endpoint, args.model, api_key)
             elif arm == "sc":
                 out = run_self_consistency(db_path, schema, item["question"], args.endpoint, args.model, k=4,
-                                           api_key=api_key, first_sql=rec["arms"].get("direct", {}).get("sql"))
+                                           api_key=api_key, saved=old["sc"]["samples"] if old else None, first_sql=rec["arms"].get("direct", {}).get("sql"))
             elif arm == "text_clarify":
-                out = run_text_only_clarify(schema, item["question"], item["evidence"], args.endpoint, args.model, api_key)
+                out = run_text_only_clarify(schema, item["question"], item["evidence"], args.endpoint, args.model, api_key,
+                    direct_sql=rec["arms"].get("direct", {}).get("sql"), fallback=grounded["sql"])
+            elif arm == "ours" and prior and args.max_turns == 0:
+                out = dict(prior, sql=grounded["sql"], dialogue=[], turns=0, stop_reason="NO_CLARIFY")
+            elif arm == "ours" and prior and (
+                    (args.no_equiv_gate and prior["turns"]) or
+                    (args.no_conservative_update and (not prior["dialogue"] or
+                     not all(d["valid"] for d in prior["dialogue"])))):
+                out = prior
             elif arm == "ours":
                 out = run_ours_disambig(
                     db_path=db_path,
@@ -145,6 +173,8 @@ def evaluate_item(
                     enable_equiv_gate=not args.no_equiv_gate,
                     enable_ast_diff=not args.no_ast_diff,
                     max_turns=args.max_turns,
+                    grounded=grounded, conservative=not args.no_conservative_update,
+                    prior=prior if args.no_conservative_update else None,
                     initial_pool=args.pools.get(item["question_id"]),
                 )
                 if shadow_stats is not None:
@@ -163,16 +193,47 @@ def evaluate_item(
     return rec
 
 
+def refresh_replies(rec, schema, args, api_key):
+    """Dev calibration with frozen candidates and analyst questions."""
+    a = rec["arms"]
+    db = resolve_db_path(rec["db_id"])
+    gold = safe_execute(db, rec["gold_sql"], max_steps=80000)
+    if not gold["ok"]:
+        raise RuntimeError(gold["error"])
+    grounded = a["grounded_sc"]
+    for name in ("text_clarify", "ours"):
+        if not a[name]["turns"]:
+            continue
+        question = a[name]["dialogue"][0]["question"]
+        common = dict(schema=schema, question=rec["question"], gold_evidence=rec["gold_evidence"],
+                      endpoint=args.endpoint, model=args.model, api_key=api_key, frozen_question=question)
+        if name == "ours":
+            out = run_ours_disambig(db_path=db, initial_pool=a[name]["initial_pool"],
+                                    grounded=grounded, **common)
+        else:
+            out = run_text_only_clarify(direct_sql=a["direct"]["sql"], fallback=grounded["sql"], **common)
+        a[name] = {**out, **grade_prediction(db, out["sql"], gold["rows"])}
+
+
+def validate_pair(q, r):
+    for k in ("question_id", "question", "db_id", "difficulty", "SQL", "evidence"):
+        if q[k] != r[{"SQL": "gold_sql", "evidence": "gold_evidence"}.get(k, k)]:
+            raise ValueError(f"Mismatch {q['question_id']} {k}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=["dev", "test", "custom"], default="dev")
     parser.add_argument("--split-file", type=Path, help="Custom split JSON path when --split=custom")
     parser.add_argument("--limit", type=int, default=0, help="Optional max number of questions to run")
-    parser.add_argument("--arms", default="direct,sc,text_clarify,ours,oracle", help="Comma-separated arms")
+    parser.add_argument("--arms", default=",".join(ALL_ARMS), help="Comma-separated arms")
     parser.add_argument("--endpoint", default="https://api.siliconflow.cn/v1/chat/completions")
     parser.add_argument("--model", default="Qwen/Qwen3.5-35B-A3B")
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--max-turns", type=int, default=1)
+    parser.add_argument("--no-conservative-update", action="store_true")
+    parser.add_argument("--refresh-dev-replies", type=Path)
+    parser.add_argument("--reuse-v1", type=Path)
     parser.add_argument("--no-mutator", action="store_true", help="Ablation: disable AST counterfactual mutator")
     parser.add_argument("--no-equiv-gate", action="store_true", help="Ablation: disable 0-turn equivalence gate")
     parser.add_argument("--no-ast-diff", action="store_true", help="Ablation: disable sqlglot AST diff summary")
@@ -211,7 +272,29 @@ def main() -> None:
     if args.limit > 0:
         questions = questions[: args.limit]
 
-    args.pools = {}
+    arms.sort(key=ALL_ARMS.index)
+    args.refresh = {}
+    if args.refresh_dev_replies:
+        if args.split != "dev" or arms != list(ALL_ARMS):
+            parser.error("Refresh requires all dev arms")
+        args.refresh = {r["question_id"]: r for r in json.loads(
+            (args.refresh_dev_replies / "records.json").read_bytes())}
+    args.v1, args.source, args.pools = {}, {}, {}
+    if args.reuse_v1:
+        meta = json.loads((args.reuse_v1 / "meta.json").read_bytes())
+        rows = json.loads((args.reuse_v1 / "records.json").read_bytes())
+        if (meta["split"] != args.split or meta["model"] != args.model or
+                len(rows) != meta["num_questions"] or len({r["question_id"] for r in rows}) != len(rows)):
+            parser.error("Incompatible V1 source")
+        lookup = {r["question_id"]: r for r in rows}
+        for q in questions:
+            r = lookup[q["question_id"]]
+            validate_pair(q, r)
+            a = r["arms"]
+            samples = a["sc"]["samples"]
+            if len(samples) != 4 or not all(isinstance(x, str) for x in samples) or samples[0] != a["direct"]["sql"]:
+                parser.error("Expected paired K=4 V1 samples")
+            args.v1[q["question_id"]] = a
     if args.reuse_hypotheses_from:
         source = args.reuse_hypotheses_from
         meta = json.loads((source / "meta.json").read_bytes())
@@ -223,8 +306,10 @@ def main() -> None:
             r = prior.get(q["question_id"])
             if not r or r["db_id"] != q["db_id"] or r["question"] != q["question"]:
                 parser.error(f"Unpaired question {q['question_id']}")
+            validate_pair(q, r)
+            args.source[q["question_id"]] = r["arms"]
             pool = r["arms"].get("ours", {}).get("initial_pool")
-            if not pool or not pool.get("sqls") or "probes" not in pool:
+            if not pool or not pool.get("sqls") or "semantic" not in pool or pool["sqls"] != r["arms"]["grounded_sc"]["samples"]:
                 parser.error(f"Missing candidate pool for {q['question_id']}")
             args.pools[q["question_id"]] = pool
     api_key = None if args.local_7b else resolve_api_key()
@@ -232,7 +317,8 @@ def main() -> None:
     parts_dir = out_dir / "parts"
     parts_dir.mkdir(parents=True, exist_ok=True)
 
-    config = dict(model=args.model, split=args.split, arms=arms, turns=args.max_turns,
+    config = dict(version=2, v1=str(args.reuse_v1), conservative=not args.no_conservative_update, endpoint=args.endpoint,
+                  model=args.model, split=args.split, arms=arms, turns=args.max_turns,
                   mutator=not args.no_mutator, equiv=not args.no_equiv_gate, diff=not args.no_ast_diff,
                   shadow=args.use_shadow_db, rows=args.shadow_rows, reuse=str(args.reuse_hypotheses_from),
                   local=args.local_7b, ids=[q["question_id"] for q in questions])
@@ -245,7 +331,7 @@ def main() -> None:
 
     def run_cached(q: dict[str, Any]) -> dict[str, Any]:
         pfile = parts_dir / f"q_{q['question_id']}.json"
-        if pfile.exists():
+        if pfile.exists() and not args.refresh:
             rec = json.loads(pfile.read_bytes())
             if (rec["question"] != q["question"] or rec["db_id"] != q["db_id"]
                     or rec["gold_sql"] != q["SQL"] or rec["gold_evidence"] != q["evidence"]):
@@ -253,7 +339,13 @@ def main() -> None:
             if args.pools and rec["arms"]["ours"]["initial_pool"] != args.pools[q["question_id"]]:
                 raise ValueError(f"Candidate pool changed: {pfile}")
             return rec
-        rec = evaluate_item(q, schemas[q["db_id"]], arms, args, api_key)
+        set_request_directory(out_dir / "calls" / str(q["question_id"]))
+        if args.refresh:
+            rec = args.refresh[q["question_id"]]
+            validate_pair(q, rec)
+            refresh_replies(rec, schemas[q["db_id"]], args, api_key)
+        else:
+            rec = evaluate_item(q, schemas[q["db_id"]], arms, args, api_key)
         temp = pfile.with_suffix(".tmp")
         temp.write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
         temp.replace(pfile)
@@ -265,7 +357,13 @@ def main() -> None:
     with server as endpoint:
         args.endpoint = endpoint
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
-            records = list(pool.map(run_cached, questions))
+            futures = [pool.submit(run_cached, q) for q in questions]
+            try:
+                records = [future.result() for future in futures]
+            except BaseException:
+                for future in futures:
+                    future.cancel()
+                raise
     elapsed = round(time.perf_counter() - t0, 1)
 
     if cached and (out_dir / "meta.json").exists() and (out_dir / "records.json").exists():
@@ -281,6 +379,7 @@ def main() -> None:
         "reuse_hypotheses_from": args.reuse_hypotheses_from.name if args.reuse_hypotheses_from else None,
         "arms": arms,
         "ablations": {
+            "no_conservative_update": args.no_conservative_update,
             "no_mutator": args.no_mutator,
             "no_equiv_gate": args.no_equiv_gate,
             "no_ast_diff": args.no_ast_diff,

@@ -1,0 +1,17 @@
+{
+  "num_questions": 240,
+  "arms": {
+    "ours": {
+      "correct": 122,
+      "total": 240,
+      "ex_pct": 50.83,
+      "exec_valid_pct": 99.58,
+      "step_limit_hits": 0,
+      "empty_sql": 0,
+      "ask_pct": 0.0,
+      "avg_turns": 0.0,
+      "w_to_r": 0,
+      "r_to_w": 0
+    }
+  }
+}
