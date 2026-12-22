@@ -1,0 +1,1016 @@
+{
+  "split": "dev",
+  "num_questions": 30,
+  "passthrough_questions": 14,
+  "triggered_rag_questions": 16,
+  "trigger_breakdown": {
+    "question": 15,
+    "none": 14,
+    "ast_fallback": 1
+  },
+  "dictionary_audit": {
+    "totals": {
+      "total_csv_columns": 799,
+      "incremental_high_value_columns": 218
+    },
+    "by_db": {
+      "california_schools": {
+        "csv_files": 3,
+        "total_csv_columns": 89,
+        "incremental_high_value_columns": 36,
+        "with_value_description": 33,
+        "truncated_or_richer_desc": 9,
+        "encodings": [
+          "utf-8-sig"
+        ]
+      },
+      "card_games": {
+        "csv_files": 6,
+        "total_csv_columns": 115,
+        "incremental_high_value_columns": 44,
+        "with_value_description": 41,
+        "truncated_or_richer_desc": 3,
+        "encodings": [
+          "utf-8-sig"
+        ]
+      },
+      "codebase_community": {
+        "csv_files": 8,
+        "total_csv_columns": 71,
+        "incremental_high_value_columns": 8,
+        "with_value_description": 8,
+        "truncated_or_richer_desc": 0,
+        "encodings": [
+          "utf-8-sig"
+        ]
+      },
+      "debit_card_specializing": {
+        "csv_files": 5,
+        "total_csv_columns": 21,
+        "incremental_high_value_columns": 1,
+        "with_value_description": 1,
+        "truncated_or_richer_desc": 0,
+        "encodings": [
+          "utf-8-sig"
+        ]
+      },
+      "european_football_2": {
+        "csv_files": 7,
+        "total_csv_columns": 199,
+        "incremental_high_value_columns": 25,
+        "with_value_description": 21,
+        "truncated_or_richer_desc": 0,
+        "encodings": [
+          "cp1252",
+          "utf-8-sig"
+        ]
+      },
+      "financial": {
+        "csv_files": 8,
+        "total_csv_columns": 55,
+        "incremental_high_value_columns": 22,
+        "with_value_description": 18,
+        "truncated_or_richer_desc": 0,
+        "encodings": [
+          "utf-8-sig"
+        ]
+      },
+      "formula_1": {
+        "csv_files": 13,
+        "total_csv_columns": 95,
+        "incremental_high_value_columns": 12,
+        "with_value_description": 11,
+        "truncated_or_richer_desc": 0,
+        "encodings": [
+          "cp1252",
+          "utf-8-sig"
+        ]
+      },
+      "student_club": {
+        "csv_files": 8,
+        "total_csv_columns": 48,
+        "incremental_high_value_columns": 12,
+        "with_value_description": 11,
+        "truncated_or_richer_desc": 1,
+        "encodings": [
+          "cp1252",
+          "utf-8-sig"
+        ]
+      },
+      "superhero": {
+        "csv_files": 10,
+        "total_csv_columns": 31,
+        "incremental_high_value_columns": 8,
+        "with_value_description": 8,
+        "truncated_or_richer_desc": 0,
+        "encodings": [
+          "utf-8-sig"
+        ]
+      },
+      "thrombosis_prediction": {
+        "csv_files": 3,
+        "total_csv_columns": 64,
+        "incremental_high_value_columns": 45,
+        "with_value_description": 45,
+        "truncated_or_richer_desc": 0,
+        "encodings": [
+          "utf-8-sig"
+        ]
+      },
+      "toxicology": {
+        "csv_files": 4,
+        "total_csv_columns": 11,
+        "incremental_high_value_columns": 5,
+        "with_value_description": 5,
+        "truncated_or_richer_desc": 0,
+        "encodings": [
+          "utf-8-sig"
+        ]
+      }
+    }
+  },
+  "orthogonal_2x2": [
+    {
+      "key": "direct",
+      "label": "Direct (无字典)",
+      "correct": 13,
+      "total": 30,
+      "ex_pct": 43.33,
+      "exec_valid_pct": 100.0,
+      "ask_count": 0,
+      "ask_pct": 0.0,
+      "gap_recovery_pct": 0.0
+    },
+    {
+      "key": "direct_rag",
+      "label": "Direct+RAG",
+      "correct": 15,
+      "total": 30,
+      "ex_pct": 50.0,
+      "exec_valid_pct": 100.0,
+      "ask_count": 0,
+      "ask_pct": 0.0,
+      "gap_recovery_pct": 28.57
+    },
+    {
+      "key": "sc",
+      "label": "纯净 SC (无字典)",
+      "correct": 14,
+      "total": 30,
+      "ex_pct": 46.67,
+      "exec_valid_pct": 100.0,
+      "ask_count": 0,
+      "ask_pct": 0.0,
+      "gap_recovery_pct": 14.29
+    },
+    {
+      "key": "sc_rag",
+      "label": "SC+RAG",
+      "correct": 16,
+      "total": 30,
+      "ex_pct": 53.33,
+      "exec_valid_pct": 100.0,
+      "ask_count": 0,
+      "ask_pct": 0.0,
+      "gap_recovery_pct": 42.86
+    },
+    {
+      "key": "v21",
+      "label": "V2.1 硬护栏 (无字典)",
+      "correct": 14,
+      "total": 30,
+      "ex_pct": 46.67,
+      "exec_valid_pct": 100.0,
+      "ask_count": 10,
+      "ask_pct": 33.33,
+      "gap_recovery_pct": 14.29
+    },
+    {
+      "key": "v21_rag",
+      "label": "V2.1+RAG 硬护栏",
+      "correct": 16,
+      "total": 30,
+      "ex_pct": 53.33,
+      "exec_valid_pct": 100.0,
+      "ask_count": 8,
+      "ask_pct": 26.67,
+      "gap_recovery_pct": 42.86
+    },
+    {
+      "key": "v21_soft",
+      "label": "V2.1 软约束 (无字典)",
+      "correct": 14,
+      "total": 30,
+      "ex_pct": 46.67,
+      "exec_valid_pct": 100.0,
+      "ask_count": 10,
+      "ask_pct": 33.33,
+      "gap_recovery_pct": 14.29
+    },
+    {
+      "key": "v21_soft_rag",
+      "label": "V2.1+RAG 软约束",
+      "correct": 16,
+      "total": 30,
+      "ex_pct": 53.33,
+      "exec_valid_pct": 100.0,
+      "ask_count": 8,
+      "ask_pct": 26.67,
+      "gap_recovery_pct": 42.86
+    },
+    {
+      "key": "oracle",
+      "label": "Oracle (完整口径上限)",
+      "correct": 20,
+      "total": 30,
+      "ex_pct": 66.67,
+      "exec_valid_pct": 96.67,
+      "ask_count": 0,
+      "ask_pct": 0.0,
+      "gap_recovery_pct": 100.0
+    }
+  ],
+  "mcnemar_tests": [
+    {
+      "arm": "direct_rag",
+      "direct": {
+        "w_to_r": 3,
+        "r_to_w": 1,
+        "p_value": 0.625
+      },
+      "sc": {
+        "w_to_r": 2,
+        "r_to_w": 1,
+        "p_value": 1.0
+      },
+      "sc_rag": {
+        "w_to_r": 0,
+        "r_to_w": 1,
+        "p_value": 1.0
+      },
+      "v21": {
+        "w_to_r": 2,
+        "r_to_w": 1,
+        "p_value": 1.0
+      },
+      "v21_soft": {
+        "w_to_r": 2,
+        "r_to_w": 1,
+        "p_value": 1.0
+      }
+    },
+    {
+      "arm": "sc_rag",
+      "direct": {
+        "w_to_r": 3,
+        "r_to_w": 0,
+        "p_value": 0.25
+      },
+      "sc": {
+        "w_to_r": 2,
+        "r_to_w": 0,
+        "p_value": 0.5
+      },
+      "sc_rag": {
+        "w_to_r": 0,
+        "r_to_w": 0,
+        "p_value": 1.0
+      },
+      "v21": {
+        "w_to_r": 2,
+        "r_to_w": 0,
+        "p_value": 0.5
+      },
+      "v21_soft": {
+        "w_to_r": 2,
+        "r_to_w": 0,
+        "p_value": 0.5
+      }
+    },
+    {
+      "arm": "v21_rag",
+      "direct": {
+        "w_to_r": 3,
+        "r_to_w": 0,
+        "p_value": 0.25
+      },
+      "sc": {
+        "w_to_r": 2,
+        "r_to_w": 0,
+        "p_value": 0.5
+      },
+      "sc_rag": {
+        "w_to_r": 0,
+        "r_to_w": 0,
+        "p_value": 1.0
+      },
+      "v21": {
+        "w_to_r": 2,
+        "r_to_w": 0,
+        "p_value": 0.5
+      },
+      "v21_soft": {
+        "w_to_r": 2,
+        "r_to_w": 0,
+        "p_value": 0.5
+      }
+    },
+    {
+      "arm": "v21_soft_rag",
+      "direct": {
+        "w_to_r": 3,
+        "r_to_w": 0,
+        "p_value": 0.25
+      },
+      "sc": {
+        "w_to_r": 2,
+        "r_to_w": 0,
+        "p_value": 0.5
+      },
+      "sc_rag": {
+        "w_to_r": 0,
+        "r_to_w": 0,
+        "p_value": 1.0
+      },
+      "v21": {
+        "w_to_r": 2,
+        "r_to_w": 0,
+        "p_value": 0.5
+      },
+      "v21_soft": {
+        "w_to_r": 2,
+        "r_to_w": 0,
+        "p_value": 0.5
+      }
+    }
+  ],
+  "gate_responsibility": {
+    "asked_before": 10,
+    "asked_after": 8,
+    "net_turn_delta": -2,
+    "saved_ask_count": 4,
+    "retained_ask_count": 6,
+    "added_ask_count": 2,
+    "saved_by_reason": {
+      "rag_consensus_strengthened_to_3plus": 3,
+      "risk_eliminated_in_new_sql": 1
+    },
+    "level1_dict_code_resolved_total_qids": 2,
+    "saved_ask_qids": [
+      79,
+      149,
+      487,
+      743
+    ],
+    "retained_ask_qids": [
+      152,
+      484,
+      1247,
+      1256,
+      1322,
+      1482
+    ],
+    "added_ask_qids": [
+      62,
+      879
+    ]
+  },
+  "audit_funnel": {
+    "无字典 V2.1 (硬护栏)": {
+      "asked": 10,
+      "refused": 4,
+      "blocked": 3,
+      "valid": 3,
+      "valid_pct": 30.0,
+      "partial_reply": 0,
+      "sql_leak": 3,
+      "unsupported_fact": 0,
+      "unsupported_direction": 0,
+      "unrelated": 2,
+      "rewrites_vs_sc": 0,
+      "stop_reasons": {
+        "default": 20,
+        "refusal": 7,
+        "unchanged_or_unauthorized": 3
+      }
+    },
+    "无字典 V2.1 (软约束)": {
+      "asked": 10,
+      "refused": 4,
+      "blocked": 3,
+      "valid": 3,
+      "valid_pct": 30.0,
+      "partial_reply": 0,
+      "sql_leak": 3,
+      "unsupported_fact": 0,
+      "unsupported_direction": 0,
+      "unrelated": 2,
+      "rewrites_vs_sc": 2,
+      "stop_reasons": {
+        "default": 20,
+        "refusal": 7,
+        "revised": 3
+      }
+    },
+    "V2.1+RAG (硬护栏)": {
+      "asked": 8,
+      "refused": 4,
+      "blocked": 2,
+      "valid": 2,
+      "valid_pct": 25.0,
+      "partial_reply": 0,
+      "sql_leak": 2,
+      "unsupported_fact": 0,
+      "unsupported_direction": 0,
+      "unrelated": 0,
+      "rewrites_vs_sc": 0,
+      "stop_reasons": {
+        "default": 22,
+        "refusal": 6,
+        "unchanged_or_unauthorized": 2
+      }
+    },
+    "V2.1+RAG (软约束)": {
+      "asked": 8,
+      "refused": 4,
+      "blocked": 2,
+      "valid": 2,
+      "valid_pct": 25.0,
+      "partial_reply": 0,
+      "sql_leak": 2,
+      "unsupported_fact": 0,
+      "unsupported_direction": 0,
+      "unrelated": 0,
+      "rewrites_vs_sc": 2,
+      "stop_reasons": {
+        "default": 22,
+        "refusal": 6,
+        "revised": 2
+      }
+    }
+  },
+  "by_difficulty": {
+    "simple": {
+      "count": 10,
+      "rag_hits": 2,
+      "direct": {
+        "correct": 7,
+        "ex_pct": 70.0
+      },
+      "direct_rag": {
+        "correct": 7,
+        "ex_pct": 70.0
+      },
+      "sc": {
+        "correct": 7,
+        "ex_pct": 70.0
+      },
+      "sc_rag": {
+        "correct": 7,
+        "ex_pct": 70.0
+      },
+      "v21": {
+        "correct": 7,
+        "ex_pct": 70.0
+      },
+      "v21_rag": {
+        "correct": 7,
+        "ex_pct": 70.0
+      },
+      "v21_soft": {
+        "correct": 7,
+        "ex_pct": 70.0
+      },
+      "v21_soft_rag": {
+        "correct": 7,
+        "ex_pct": 70.0
+      },
+      "oracle": {
+        "correct": 7,
+        "ex_pct": 70.0
+      }
+    },
+    "moderate": {
+      "count": 10,
+      "rag_hits": 6,
+      "direct": {
+        "correct": 3,
+        "ex_pct": 30.0
+      },
+      "direct_rag": {
+        "correct": 4,
+        "ex_pct": 40.0
+      },
+      "sc": {
+        "correct": 4,
+        "ex_pct": 40.0
+      },
+      "sc_rag": {
+        "correct": 5,
+        "ex_pct": 50.0
+      },
+      "v21": {
+        "correct": 4,
+        "ex_pct": 40.0
+      },
+      "v21_rag": {
+        "correct": 5,
+        "ex_pct": 50.0
+      },
+      "v21_soft": {
+        "correct": 4,
+        "ex_pct": 40.0
+      },
+      "v21_soft_rag": {
+        "correct": 5,
+        "ex_pct": 50.0
+      },
+      "oracle": {
+        "correct": 7,
+        "ex_pct": 70.0
+      }
+    },
+    "challenging": {
+      "count": 10,
+      "rag_hits": 8,
+      "direct": {
+        "correct": 3,
+        "ex_pct": 30.0
+      },
+      "direct_rag": {
+        "correct": 4,
+        "ex_pct": 40.0
+      },
+      "sc": {
+        "correct": 3,
+        "ex_pct": 30.0
+      },
+      "sc_rag": {
+        "correct": 4,
+        "ex_pct": 40.0
+      },
+      "v21": {
+        "correct": 3,
+        "ex_pct": 30.0
+      },
+      "v21_rag": {
+        "correct": 4,
+        "ex_pct": 40.0
+      },
+      "v21_soft": {
+        "correct": 3,
+        "ex_pct": 30.0
+      },
+      "v21_soft_rag": {
+        "correct": 4,
+        "ex_pct": 40.0
+      },
+      "oracle": {
+        "correct": 6,
+        "ex_pct": 60.0
+      }
+    }
+  },
+  "by_database": {
+    "california_schools": {
+      "count": 3,
+      "rag_hits": 3,
+      "direct": {
+        "correct": 0,
+        "ex_pct": 0.0
+      },
+      "direct_rag": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "sc": {
+        "correct": 0,
+        "ex_pct": 0.0
+      },
+      "sc_rag": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "v21": {
+        "correct": 0,
+        "ex_pct": 0.0
+      },
+      "v21_rag": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "v21_soft": {
+        "correct": 0,
+        "ex_pct": 0.0
+      },
+      "v21_soft_rag": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "oracle": {
+        "correct": 2,
+        "ex_pct": 66.7
+      }
+    },
+    "card_games": {
+      "count": 3,
+      "rag_hits": 2,
+      "direct": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "direct_rag": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "sc": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "sc_rag": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "v21": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "v21_rag": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "v21_soft": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "v21_soft_rag": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "oracle": {
+        "correct": 2,
+        "ex_pct": 66.7
+      }
+    },
+    "codebase_community": {
+      "count": 2,
+      "rag_hits": 1,
+      "direct": {
+        "correct": 1,
+        "ex_pct": 50.0
+      },
+      "direct_rag": {
+        "correct": 2,
+        "ex_pct": 100.0
+      },
+      "sc": {
+        "correct": 2,
+        "ex_pct": 100.0
+      },
+      "sc_rag": {
+        "correct": 2,
+        "ex_pct": 100.0
+      },
+      "v21": {
+        "correct": 2,
+        "ex_pct": 100.0
+      },
+      "v21_rag": {
+        "correct": 2,
+        "ex_pct": 100.0
+      },
+      "v21_soft": {
+        "correct": 2,
+        "ex_pct": 100.0
+      },
+      "v21_soft_rag": {
+        "correct": 2,
+        "ex_pct": 100.0
+      },
+      "oracle": {
+        "correct": 2,
+        "ex_pct": 100.0
+      }
+    },
+    "debit_card_specializing": {
+      "count": 3,
+      "rag_hits": 0,
+      "direct": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "direct_rag": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "sc": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "sc_rag": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "v21": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "v21_rag": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "v21_soft": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "v21_soft_rag": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "oracle": {
+        "correct": 1,
+        "ex_pct": 33.3
+      }
+    },
+    "european_football_2": {
+      "count": 2,
+      "rag_hits": 1,
+      "direct": {
+        "correct": 2,
+        "ex_pct": 100.0
+      },
+      "direct_rag": {
+        "correct": 2,
+        "ex_pct": 100.0
+      },
+      "sc": {
+        "correct": 2,
+        "ex_pct": 100.0
+      },
+      "sc_rag": {
+        "correct": 2,
+        "ex_pct": 100.0
+      },
+      "v21": {
+        "correct": 2,
+        "ex_pct": 100.0
+      },
+      "v21_rag": {
+        "correct": 2,
+        "ex_pct": 100.0
+      },
+      "v21_soft": {
+        "correct": 2,
+        "ex_pct": 100.0
+      },
+      "v21_soft_rag": {
+        "correct": 2,
+        "ex_pct": 100.0
+      },
+      "oracle": {
+        "correct": 2,
+        "ex_pct": 100.0
+      }
+    },
+    "financial": {
+      "count": 3,
+      "rag_hits": 2,
+      "direct": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "direct_rag": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "sc": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "sc_rag": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "v21": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "v21_rag": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "v21_soft": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "v21_soft_rag": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "oracle": {
+        "correct": 3,
+        "ex_pct": 100.0
+      }
+    },
+    "formula_1": {
+      "count": 3,
+      "rag_hits": 1,
+      "direct": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "direct_rag": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "sc": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "sc_rag": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "v21": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "v21_rag": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "v21_soft": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "v21_soft_rag": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "oracle": {
+        "correct": 2,
+        "ex_pct": 66.7
+      }
+    },
+    "student_club": {
+      "count": 3,
+      "rag_hits": 1,
+      "direct": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "direct_rag": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "sc": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "sc_rag": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "v21": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "v21_rag": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "v21_soft": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "v21_soft_rag": {
+        "correct": 2,
+        "ex_pct": 66.7
+      },
+      "oracle": {
+        "correct": 2,
+        "ex_pct": 66.7
+      }
+    },
+    "superhero": {
+      "count": 2,
+      "rag_hits": 1,
+      "direct": {
+        "correct": 1,
+        "ex_pct": 50.0
+      },
+      "direct_rag": {
+        "correct": 1,
+        "ex_pct": 50.0
+      },
+      "sc": {
+        "correct": 1,
+        "ex_pct": 50.0
+      },
+      "sc_rag": {
+        "correct": 1,
+        "ex_pct": 50.0
+      },
+      "v21": {
+        "correct": 1,
+        "ex_pct": 50.0
+      },
+      "v21_rag": {
+        "correct": 1,
+        "ex_pct": 50.0
+      },
+      "v21_soft": {
+        "correct": 1,
+        "ex_pct": 50.0
+      },
+      "v21_soft_rag": {
+        "correct": 1,
+        "ex_pct": 50.0
+      },
+      "oracle": {
+        "correct": 1,
+        "ex_pct": 50.0
+      }
+    },
+    "thrombosis_prediction": {
+      "count": 3,
+      "rag_hits": 2,
+      "direct": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "direct_rag": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "sc": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "sc_rag": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "v21": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "v21_rag": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "v21_soft": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "v21_soft_rag": {
+        "correct": 1,
+        "ex_pct": 33.3
+      },
+      "oracle": {
+        "correct": 2,
+        "ex_pct": 66.7
+      }
+    },
+    "toxicology": {
+      "count": 3,
+      "rag_hits": 2,
+      "direct": {
+        "correct": 0,
+        "ex_pct": 0.0
+      },
+      "direct_rag": {
+        "correct": 0,
+        "ex_pct": 0.0
+      },
+      "sc": {
+        "correct": 0,
+        "ex_pct": 0.0
+      },
+      "sc_rag": {
+        "correct": 0,
+        "ex_pct": 0.0
+      },
+      "v21": {
+        "correct": 0,
+        "ex_pct": 0.0
+      },
+      "v21_rag": {
+        "correct": 0,
+        "ex_pct": 0.0
+      },
+      "v21_soft": {
+        "correct": 0,
+        "ex_pct": 0.0
+      },
+      "v21_soft_rag": {
+        "correct": 0,
+        "ex_pct": 0.0
+      },
+      "oracle": {
+        "correct": 1,
+        "ex_pct": 33.3
+      }
+    }
+  }
+}

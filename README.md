@@ -6,6 +6,20 @@
 
 ---
 
+## V2.2 官方数据字典 RAG 与两级协同消歧正交实验
+
+[240 题数据字典正交诊断报告](results/test_qwen38_dict_rag/COMPARISON_DICT_RAG.md) · [配对统计汇总](results/test_qwen38_dict_rag/paired_summary.json)
+
+仅流式提取 BIRD 官方数据库包中的表级静态 `<db_id>/database_description/*.csv`（内置路径硬断言严禁读取任何题目 `evidence` 或参考 `SQL`），按 `db_id` 隔离检索至多 Top-6 条增量高价值字段定义；无匹配时 `dict_context == ""` 零请求直通复用无字典基线。第一级对官方 `value_description` 已明确定义且达成高置信共识的短编码自消歧放行，第二级对剩余意图、阈值边界及多簇分歧执行 `V2.1` + `screen_v21` 交互消歧。
+
+~~~powershell
+python -X utf8 scripts/extract_bird_dictionaries.py
+python -X utf8 scripts/test_dict_rag.py
+python -X utf8 scripts/run_dict_rag.py --split dev
+python -X utf8 scripts/run_dict_rag.py --split test
+python -X utf8 scripts/plot_dict_rag.py --split test
+~~~
+
 ## V2.1 纯净 SC 同池实验
 
 [三版本配对报告](results/test_qwen38_v2_1/COMPARISON_V1_V2_V21.md) · [离线预演统计](results/test_qwen38_v2_1/offline_summary.json)
