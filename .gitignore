@@ -15,6 +15,7 @@ text_to_sql_pilot/.runtime/
 # Raw Downloaded Datasets (fetched via scripts/download_bird_minidev.py)
 data/raw/
 data/databases/
+data/dictionaries/
 disambig_poc/data/databases/
 disambig_poc/data/*.jsonl
 disambig_poc/data/*.json
@@ -102,3 +103,16 @@ Thumbs.db
 !results/test_v2_1_ablate_no_ast_diff/meta.json
 !results/test_qwen38_v2_1/COMPARISON_V1_V2_V21.md
 !results/test_qwen38_v2_1/offline_summary.json
+
+# Data Dictionary RAG + Two-Level Disambiguation aggregate outputs only
+!results/dev_qwen38_dict_rag/
+!results/dev_qwen38_dict_rag/summary.json
+!results/dev_qwen38_dict_rag/audit_summary.json
+!results/dev_qwen38_dict_rag/meta.json
+!results/dev_qwen38_dict_rag/paired_summary.json
+!results/test_qwen38_dict_rag/
+!results/test_qwen38_dict_rag/summary.json
+!results/test_qwen38_dict_rag/audit_summary.json
+!results/test_qwen38_dict_rag/meta.json
+!results/test_qwen38_dict_rag/paired_summary.json
+!results/test_qwen38_dict_rag/COMPARISON_DICT_RAG.md
