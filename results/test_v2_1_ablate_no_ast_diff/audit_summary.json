@@ -1,0 +1,24 @@
+{
+  "turns": 101,
+  "v21_by_arm": {
+    "ours": {
+      "sql_leak": 7,
+      "unsupported_fact": 4,
+      "unsupported_direction": 1,
+      "unrelated": 1,
+      "partial_reply": 7,
+      "refused": 65,
+      "valid_reply": 32
+    }
+  },
+  "unrelated": 1,
+  "blocked": 6,
+  "valid": 32,
+  "questions": 101,
+  "guard_triggered": 7,
+  "unsupported_blocked": 4,
+  "sql_or_alias_candidates": 0,
+  "scope_candidates": 4,
+  "abstentions": 69,
+  "review_required": 4
+}

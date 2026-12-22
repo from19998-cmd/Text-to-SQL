@@ -1,0 +1,33 @@
+{
+  "turns": 128,
+  "v21_by_arm": {
+    "ours": {
+      "sql_leak": 6,
+      "unsupported_fact": 9,
+      "unsupported_direction": 1,
+      "unrelated": 0,
+      "partial_reply": 5,
+      "refused": 59,
+      "valid_reply": 33
+    },
+    "text_clarify": {
+      "sql_leak": 6,
+      "unsupported_fact": 3,
+      "unsupported_direction": 0,
+      "unrelated": 0,
+      "partial_reply": 0,
+      "refused": 11,
+      "valid_reply": 8
+    }
+  },
+  "unrelated": 0,
+  "blocked": 19,
+  "valid": 41,
+  "questions": 109,
+  "guard_triggered": 12,
+  "unsupported_blocked": 12,
+  "sql_or_alias_candidates": 3,
+  "scope_candidates": 4,
+  "abstentions": 87,
+  "review_required": 7
+}

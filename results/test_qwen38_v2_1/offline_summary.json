@@ -1,0 +1,49 @@
+{
+  "test": {
+    "correct": 130,
+    "[3, 1] eligible": 37,
+    "[3, 1] ask": 23,
+    "ask": 101,
+    "open": 12,
+    "[4] eligible": 123,
+    "[4] ask": 12,
+    "low eligible": 66,
+    "low ask": 66,
+    "[3] eligible": 14,
+    "[3] ask": 0
+  },
+  "dev": {
+    "correct": 14,
+    "[4] eligible": 15,
+    "[4] ask": 0,
+    "ask": 10,
+    "open": 2,
+    "low eligible": 7,
+    "low ask": 7,
+    "[3, 1] eligible": 7,
+    "[3, 1] ask": 3,
+    "[3] eligible": 1,
+    "[3] ask": 0
+  },
+  "V1 delivered": {
+    "total": 194,
+    "old": 9,
+    "new": 106
+  },
+  "V2 raw": {
+    "total": 78,
+    "old": 8,
+    "new": 39
+  },
+  "no gate raw": {
+    "total": 240,
+    "old": 14,
+    "new": 140
+  },
+  "regression": [
+    427,
+    775,
+    847,
+    1490
+  ]
+}

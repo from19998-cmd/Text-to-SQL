@@ -1,0 +1,14 @@
+{
+  "turns": 0,
+  "v21_by_arm": {},
+  "unrelated": 0,
+  "blocked": 0,
+  "valid": 0,
+  "questions": 0,
+  "guard_triggered": 0,
+  "unsupported_blocked": 0,
+  "sql_or_alias_candidates": 0,
+  "scope_candidates": 0,
+  "abstentions": 0,
+  "review_required": 0
+}

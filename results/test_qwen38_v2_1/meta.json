@@ -1,0 +1,21 @@
+{
+  "model": "qwen3.8-27b",
+  "split": "test",
+  "num_questions": 240,
+  "revision": 2,
+  "elapsed_scope": "cached revalidation",
+  "elapsed_seconds": 61.2,
+  "max_turns": 1,
+  "arms": [
+    "direct",
+    "sc",
+    "text_clarify",
+    "ours",
+    "oracle"
+  ],
+  "ablations": {
+    "no_conservative_update": false,
+    "no_ast_diff": false
+  },
+  "source": "test_qwen38_main"
+}

@@ -6,6 +6,25 @@
 
 ---
 
+## V2.1 纯净 SC 同池实验
+
+[三版本配对报告](results/test_qwen38_v2_1/COMPARISON_V1_V2_V21.md) · [离线预演统计](results/test_qwen38_v2_1/offline_summary.json)
+
+在原 V2 环境中运行。另需本地 test_qwen38_main、test_qwen38_v2、test_v2_ablate_no_equiv_gate、dev_qwen38_v2 的逐题记录及元数据。只读取固定 dev_set.json 与 test_set.json 两份题单。V1 的模拟器仅存交付后文本。原始数据与缓存不随仓库发布。
+
+~~~powershell
+python scripts/test_v21.py
+python scripts/run_v21.py offline
+python scripts/run_v21.py dev
+# 审核开发集 simulator_audit.json 与逐题证据后再运行诊断集
+python scripts/run_v21.py test
+python scripts/compare_v21.py
+~~~
+
+每题复用原四条 SC 样本。最高票≤2 时追问，3 比 1 按风险追问，4 票一致仅在定向本地探针产生新非空簇时追问。三票且其他样本无有效结果时放行。高风险涉及短码、阈值、类别、属性键或计算差异。最多查看三个相关字段，每列最多十个值。阈值追问隐藏候选和猜测数值。模拟器按分句核查结构、关键事实、比较方向、相关性与来源或粒度依据。Agent 只看交付回复。无效回复保留纯净 SC。有效回复优先处理平行属性外键或已有候选，再尝试受约束的局部修订。
+
+Text Clarify 沿用先前分析师的提问决定，有追问时用新模拟器，零轮沿用 Direct。所有联网组使用 SJTU 统一限速，消融复用完全相同的请求。重启时使用相同命令。每题记录和请求缓存仅适用于冻结版本，变更规则须使用新的目录。统计脚本重建表格，复核说明另行保留。
+
 ## V2 诊断实验
 
 使用 Python 3.12、sqlglot 30.40.0 和交大 qwen3.8-27b。固定题单和数据库按下文准备。在本地 .env 设置 OPENAI_API_KEY，运行时关闭思考，输出上限 4096，两个线程共用每 6.2 秒一次的请求预算。请串行运行两个阶段。

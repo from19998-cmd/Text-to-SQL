@@ -78,3 +78,27 @@ Thumbs.db
 !results/test_v2_ablate_no_equiv_gate/meta.json
 !results/test_v2_ablate_no_equiv_gate/audit_summary.json
 !results/test_qwen38_v2/COMPARISON_V1_VS_V2.md
+
+# V2.1 aggregate outputs only
+!results/test_qwen38_v2_1/
+!results/test_qwen38_v2_1/summary.json
+!results/test_qwen38_v2_1/audit_summary.json
+!results/test_qwen38_v2_1/meta.json
+!results/dev_qwen38_v2_1/
+!results/dev_qwen38_v2_1/summary.json
+!results/dev_qwen38_v2_1/audit_summary.json
+!results/dev_qwen38_v2_1/meta.json
+!results/test_v2_1_ablate_no_clarify/
+!results/test_v2_1_ablate_no_clarify/summary.json
+!results/test_v2_1_ablate_no_clarify/audit_summary.json
+!results/test_v2_1_ablate_no_clarify/meta.json
+!results/test_v2_1_ablate_no_conservative/
+!results/test_v2_1_ablate_no_conservative/summary.json
+!results/test_v2_1_ablate_no_conservative/audit_summary.json
+!results/test_v2_1_ablate_no_conservative/meta.json
+!results/test_v2_1_ablate_no_ast_diff/
+!results/test_v2_1_ablate_no_ast_diff/summary.json
+!results/test_v2_1_ablate_no_ast_diff/audit_summary.json
+!results/test_v2_1_ablate_no_ast_diff/meta.json
+!results/test_qwen38_v2_1/COMPARISON_V1_V2_V21.md
+!results/test_qwen38_v2_1/offline_summary.json

@@ -60,16 +60,26 @@ def audit(records):
             for turn, pair in enumerate(dialogue, 1):
                 flags, novel = inspect(record["question"], record["gold_evidence"],
                                        pair["question"], pair["reply"])
+                if "valid_reply" in pair:
+                    # V2.1 has its own fact checker. Keep independent broad SQL/scope flags.
+                    flags = [x for x in flags if x != "unsupported_detail"]
                 rows.append(dict(question_id=record["question_id"], arm=arm, turn=turn,
                                  question=pair["question"], reply=pair["reply"],
                                  raw_reply=pair.get("raw_reply"), unrelated=pair.get("unrelated", False),
                                  valid=pair.get("valid"),
                                  guard_triggered=pair.get("leak", False), unsupported_blocked=pair.get("unsupported", False),
-                                 flags=flags, new_terms=novel))
+                                 flags=flags, new_terms=novel,
+                                 **{k:pair[k] for k in ("sql_leak","unsupported_fact","unsupported_direction",
+                                     "partial_reply","valid_reply","refused","normalized_reply") if k in pair}))
     return {
         "turns": len(rows),
+        "v21_by_arm": {a: {key: sum(bool(r.get(key)) for r in rows if r["arm"]==a)
+                           for key in ("sql_leak","unsupported_fact","unsupported_direction","unrelated",
+                                       "partial_reply","refused","valid_reply")}
+                       for a in sorted({r["arm"] for r in rows if "valid_reply" in r})},
         "unrelated": sum(r["unrelated"] for r in rows),
-        "blocked": sum(r["guard_triggered"] or r["unsupported_blocked"] or r["unrelated"] for r in rows),
+        "blocked": sum((not r["valid_reply"] and not r["refused"]) if "valid_reply" in r else
+                       (r["guard_triggered"] or r["unsupported_blocked"] or r["unrelated"]) for r in rows),
         "valid": sum(r["valid"] is True for r in rows),
         "questions": len({r["question_id"] for r in rows}),
         "guard_triggered": sum(r["guard_triggered"] for r in rows),
