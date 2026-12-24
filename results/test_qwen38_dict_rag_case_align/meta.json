@@ -1,0 +1,23 @@
+{
+  "model": "qwen3.8-27b",
+  "endpoint": "https://models.sjtu.edu.cn/api/v1/chat/completions",
+  "split": "test",
+  "num_questions": 240,
+  "triggered_rag_questions": 162,
+  "passthrough_zero_call_questions": 78,
+  "live_http_api_calls": 0,
+  "local_cache_hits": 0,
+  "elapsed_seconds": 16.3,
+  "elapsed_minutes": 0.27,
+  "arms": [
+    "direct",
+    "direct_rag",
+    "sc_rag",
+    "v21_rag",
+    "v21_soft_rag",
+    "oracle"
+  ],
+  "align_case": true,
+  "case_aligned_questions": 7,
+  "baseline_source": "test_qwen38_dict_rag"
+}

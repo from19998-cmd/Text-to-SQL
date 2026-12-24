@@ -29,6 +29,7 @@ from sql_disambig.cluster_diff import cluster_and_diff_hypotheses  # noqa: E402
 from sql_disambig.dataset import resolve_db_path  # noqa: E402
 from sql_disambig.dict_rag import (  # noqa: E402
     DictEntry,
+    align_sql_literal_case,
     load_all_dictionaries,
     plan_with_dict,
     retrieve_and_check_passthrough,
@@ -115,6 +116,8 @@ def resolve_with_dict(
     report: str,
     turn: dict[str, Any],
     guarded: bool = True,
+    db_id: str | None = None,
+    align_case: bool = False,
 ) -> tuple[str, str]:
     """V2.1 conservative/soft SQL resolver retaining retrieved official dictionary context."""
     if not turn["valid_reply"]:
@@ -127,6 +130,8 @@ def resolve_with_dict(
 
     if guarded:
         key_sql = v21.join_edit(base_sql, reply)
+        if key_sql and align_case and db_id:
+            key_sql, _ = align_sql_literal_case(db_id, key_sql, db_path)
         if key_sql and usable(key_sql):
             return key_sql, "attribute_key"
         matches = {
@@ -145,6 +150,8 @@ def resolve_with_dict(
         "limits and null handling. Retain the exact original SQL if already correct."
     )
     sql = extract_sql(call_fn(sql_gen_messages(schema, question, context)))
+    if align_case and db_id:
+        sql, _ = align_sql_literal_case(db_id, sql, db_path)
     if guarded and not v21.authorized(base_sql, sql, reply):
         return base_sql, "unchanged_or_unauthorized"
     return (sql, "revised") if usable(sql) else (base_sql, "execution_fallback")
@@ -203,6 +210,107 @@ def reconstruct_baseline_v21_soft(
     )
 
 
+def replay_case_aligned_question(
+    q_item: dict[str, Any],
+    rag_row: dict[str, Any],
+    schema: str,
+) -> dict[str, Any]:
+    """Zero-API deterministic replay applying `align_sql_literal_case` onto cached Dict-RAG samples."""
+    qid = q_item["question_id"]
+    db_id = q_item["db_id"]
+    question = q_item["question"]
+    validate_pair(q_item, rag_row)
+
+    db_path = resolve_db_path(db_id)
+    gold = safe_execute(db_path, q_item["SQL"], max_steps=80000)
+    assert gold["ok"] and gold["rows"]
+    gold_rows = gold["rows"]
+
+    ra = rag_row["arms"]
+    raw_samples = list(ra["sc_rag"]["samples"])
+    aligned_samples: list[str] = []
+    case_edits: list[dict[str, str]] = []
+    for s in raw_samples:
+        s_aligned, ch = align_sql_literal_case(db_id, s, db_path)
+        aligned_samples.append(s_aligned)
+        for item in ch:
+            if item not in case_edits:
+                case_edits.append(item)
+
+    # Fast path: zero literal changes across all 4 samples -> check final resolved SQLs as well
+    hard_sql_aligned, ch_hard = align_sql_literal_case(db_id, ra["v21_rag"]["sql"], db_path)
+    soft_sql_aligned, ch_soft = align_sql_literal_case(db_id, ra["v21_soft_rag"]["sql"], db_path)
+    for item in ch_hard + ch_soft:
+        if item not in case_edits:
+            case_edits.append(item)
+
+    if aligned_samples == raw_samples and not ch_hard and not ch_soft:
+        out_row = json.loads(json.dumps(rag_row))
+        out_row["rag_meta"]["case_aligned"] = False
+        out_row["rag_meta"]["case_alignments"] = []
+        return out_row
+
+    # Re-grade Direct+RAG and SC+RAG on case-aligned samples
+    direct_sql = aligned_samples[0]
+    direct_rag_arm = dict(grade_prediction(db_path, direct_sql, gold_rows), turns=0)
+
+    sc_rag_arm = run_self_consistency(db_path, "", "", "", "", saved=aligned_samples)
+    sc_rag_arm.update(grade_prediction(db_path, sc_rag_arm["sql"], gold_rows))
+
+    rag_info = retrieve_and_check_passthrough(db_id, question, prior_sc_samples=raw_samples, top_k=6)
+    entries: list[DictEntry] = rag_info["entries"]
+    pool = plan_with_dict(db_path, db_id, sc_rag_arm, question, schema, entries)
+    base_sql = sc_rag_arm["sql"]
+
+    if not pool["ask"]:
+        stop_reason = "dict_self_disambig" if pool.get("dict_resolved_risks") else "default"
+        no_turn_arm = dict(
+            grade_prediction(db_path, base_sql, gold_rows),
+            turns=0,
+            dialogue=[],
+            stop_reason=stop_reason,
+            ambiguity_types=[],
+            initial_pool=pool,
+        )
+        v21_rag_arm = no_turn_arm
+        v21_soft_rag_arm = dict(no_turn_arm)
+    else:
+        # Preserve cached dialogue if question already asked in rag_row
+        assert ra["v21_rag"]["turns"] == 1, f"Unexpected new ask in zero-API replay on Q{qid}"
+        turn = ra["v21_rag"]["dialogue"][0]
+        if not turn["valid_reply"]:
+            v21_rag_arm = dict(
+                ra["v21_rag"],
+                **grade_prediction(db_path, base_sql, gold_rows),
+                initial_pool=pool,
+            )
+            v21_soft_rag_arm = dict(
+                ra["v21_soft_rag"],
+                **grade_prediction(db_path, base_sql, gold_rows),
+                initial_pool=pool,
+            )
+        else:
+            v21_rag_arm = dict(
+                ra["v21_rag"],
+                **grade_prediction(db_path, hard_sql_aligned, gold_rows),
+                initial_pool=pool,
+            )
+            v21_soft_rag_arm = dict(
+                ra["v21_soft_rag"],
+                **grade_prediction(db_path, soft_sql_aligned, gold_rows),
+                initial_pool=pool,
+            )
+
+    out_row = json.loads(json.dumps(rag_row))
+    out_row["rag_meta"]["case_aligned"] = bool(case_edits)
+    out_row["rag_meta"]["case_alignments"] = case_edits
+    out_row["arms"]["direct_rag"] = direct_rag_arm
+    out_row["arms"]["sc_rag"] = sc_rag_arm
+    out_row["arms"]["v21_rag"] = v21_rag_arm
+    out_row["arms"]["v21_soft_rag"] = v21_soft_rag_arm
+    return out_row
+
+
 def evaluate_question(
     q_item: dict[str, Any],
     prior_row: dict[str, Any],
@@ -211,6 +319,7 @@ def evaluate_question(
     out_dir: Path,
     api_key: str,
     tracker: ApiCallTracker,
+    align_case: bool = False,
 ) -> dict[str, Any]:
     qid = q_item["question_id"]
     db_id = q_item["db_id"]
@@ -289,13 +398,18 @@ def evaluate_question(
     # 1. Direct + RAG (temperature=0, seed=42)
     direct_msgs = sql_gen_messages(schema, question, extra_context=dict_context)
     direct_sql = extract_sql(tracked_call(direct_msgs, temperature=0.0, seed=42))
+    if align_case:
+        direct_sql, _ = align_sql_literal_case(db_id, direct_sql, db_path)
     direct_rag_arm = dict(grade_prediction(db_path, direct_sql, gold_rows), turns=0)
 
     # 2. SC + RAG (K=4, sample 0 reuses direct_sql, samples 1..3 use temp=0.7, seeds 101..103)
     sc_samples = [direct_sql]
     for idx in range(1, 4):
         raw_s = tracked_call(direct_msgs, temperature=0.7, seed=100 + idx)
-        sc_samples.append(extract_sql(raw_s))
+        s_sql = extract_sql(raw_s)
+        if align_case:
+            s_sql, _ = align_sql_literal_case(db_id, s_sql, db_path)
+        sc_samples.append(s_sql)
     sc_rag_arm = run_self_consistency(db_path, "", "", "", "", saved=sc_samples)
     sc_rag_arm.update(grade_prediction(db_path, sc_rag_arm["sql"], gold_rows))
 
@@ -324,7 +438,8 @@ def evaluate_question(
 
         sql_hard, reason_hard = resolve_with_dict(
             lambda m: tracked_call(m, 0.0, 42),
-            db_path, schema, question, dict_context, base_sql, pool, report, turn, guarded=True,
+            db_path, schema, question, dict_context, base_sql, pool, report, turn,
+            guarded=True, db_id=db_id, align_case=align_case,
         )
         if not turn["valid_reply"]:
             assert sql_hard == base_sql
@@ -340,7 +455,8 @@ def evaluate_question(
 
         sql_soft, reason_soft = resolve_with_dict(
             lambda m: tracked_call(m, 0.0, 42),
-            db_path, schema, question, dict_context, base_sql, pool, report, turn, guarded=False,
+            db_path, schema, question, dict_context, base_sql, pool, report, turn,
+            guarded=False, db_id=db_id, align_case=align_case,
         )
         if not turn["valid_reply"]:
             assert sql_soft == base_sql
@@ -506,6 +622,11 @@ def main() -> None:
     parser.add_argument("--split", choices=["dev", "test"], default="dev")
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--dry-run", action="store_true", help="Verify setup and pass-through counts with 0 API calls")
+    parser.add_argument(
+        "--align-case",
+        action="store_true",
+        help="Apply deterministic SQLite COLLATE NOCASE literal alignment (outputs to *_dict_rag_case_align)",
+    )
     args = parser.parse_args()
 
     # Load static dictionaries first (enforces anti-leakage assertions)
@@ -547,32 +668,43 @@ def main() -> None:
         )
         return
 
-    api_key = load_sjtu_key()
-    out_dir = RESULTS_DIR / f"{split}_qwen38_dict_rag"
+    base_rag_dir = RESULTS_DIR / f"{split}_qwen38_dict_rag"
+    out_dir = RESULTS_DIR / (f"{split}_qwen38_dict_rag_case_align" if args.align_case else f"{split}_qwen38_dict_rag")
     out_dir.mkdir(parents=True, exist_ok=True)
     tracker = ApiCallTracker()
     t0 = time.monotonic()
 
-    def worker(q_item: dict[str, Any]) -> dict[str, Any]:
-        qid = q_item["question_id"]
-        return evaluate_question(
-            q_item=q_item,
-            prior_row=prior_records[qid],
-            prior_soft_arm=prior_soft_arms[qid],
-            schema=schemas[q_item["db_id"]],
-            out_dir=out_dir,
-            api_key=api_key,
-            tracker=tracker,
-        )
+    if args.align_case and (base_rag_dir / "records.json").is_file():
+        cached_rag_rows = {r["question_id"]: r for r in load_json(base_rag_dir / "records.json")}
+        assert len(cached_rag_rows) == len(questions)
+        records = [
+            replay_case_aligned_question(q, cached_rag_rows[q["question_id"]], schemas[q["db_id"]])
+            for q in questions
+        ]
+    else:
+        api_key = load_sjtu_key()
 
-    with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futures = [pool.submit(worker, q) for q in questions]
-        try:
-            records = [f.result() for f in futures]
-        except BaseException:
-            for f in futures:
-                f.cancel()
-            raise
+        def worker(q_item: dict[str, Any]) -> dict[str, Any]:
+            qid = q_item["question_id"]
+            return evaluate_question(
+                q_item=q_item,
+                prior_row=prior_records[qid],
+                prior_soft_arm=prior_soft_arms[qid],
+                schema=schemas[q_item["db_id"]],
+                out_dir=out_dir,
+                api_key=api_key,
+                tracker=tracker,
+                align_case=args.align_case,
+            )
+
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            futures = [pool.submit(worker, q) for q in questions]
+            try:
+                records = [f.result() for f in futures]
+            except BaseException:
+                for f in futures:
+                    f.cancel()
+                raise
 
     elapsed_sec = round(time.monotonic() - t0, 1)
     save_json(out_dir / "records.json", records)
@@ -592,7 +724,9 @@ def main() -> None:
         "elapsed_seconds": elapsed_sec,
         "elapsed_minutes": round(elapsed_sec / 60.0, 2),
         "arms": list(records[0]["arms"].keys()),
-        "baseline_source": v21_dir.name,
+        "align_case": args.align_case,
+        "case_aligned_questions": sum(bool(r["rag_meta"].get("case_aligned")) for r in records),
+        "baseline_source": base_rag_dir.name if args.align_case else v21_dir.name,
     }
     save_json(out_dir / "meta.json", meta)
 

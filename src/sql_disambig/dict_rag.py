@@ -17,12 +17,14 @@ import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
+import sqlite3
 from typing import Any, Sequence
 
 import sqlglot
 from sqlglot import exp
 
 from . import v21
+from .dataset import resolve_db_path
 from .executor import is_empty_or_null_result, result_signature, safe_execute
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -960,3 +962,175 @@ def plan_with_dict(
         dict_resolved_risks=resolved_by_dict,
         ask=active,
     )
+
+
+def resolve_dict_code_casing(
+    db_id: str,
+    table: str,
+    column: str,
+    codes: Sequence[str],
+    db_path: Path | None = None,
+) -> dict[str, str]:
+    """Map dictionary-documented string codes to their unique physical casing in SQLite when drifted.
+
+    Only returns mappings `{documented_code: physical_code}` where exact-case lookup returns 0 rows
+    and case-insensitive lookup (`COLLATE NOCASE`) finds a single unique string in `table.column`.
+    """
+    if not codes:
+        return {}
+    db_dict = get_db_dictionary(db_id)
+    t_real = db_dict.ddl_tables.get(table.lower())
+    c_real = db_dict.ddl_columns.get((table.lower(), column.lower()))
+    if not t_real or not c_real:
+        return {}
+    target_db = db_path if db_path is not None else resolve_db_path(db_id)
+    if not target_db.is_file():
+        return {}
+
+    qt = '"' + t_real.replace('"', '""') + '"'
+    qc = '"' + c_real.replace('"', '""') + '"'
+    remapped: dict[str, str] = {}
+    conn = sqlite3.connect(target_db.resolve().as_uri() + "?mode=ro", uri=True)
+    try:
+        for code in codes:
+            if not code or not isinstance(code, str):
+                continue
+            try:
+                exact = conn.execute(f"SELECT 1 FROM {qt} WHERE {qc} = ? LIMIT 1", (code,)).fetchone()
+                if exact is not None:
+                    continue
+                nocase = conn.execute(
+                    f"SELECT DISTINCT {qc} FROM {qt} WHERE {qc} = ? COLLATE NOCASE LIMIT 2",
+                    (code,),
+                ).fetchall()
+                if len(nocase) == 1 and isinstance(nocase[0][0], str) and nocase[0][0] != code:
+                    remapped[code] = nocase[0][0]
+            except sqlite3.Error:
+                continue
+    finally:
+        conn.close()
+    return remapped
+
+
+def align_sql_literal_case(
+    db_id: str,
+    sql: str,
+    db_path: Path | None = None,
+) -> tuple[str, list[dict[str, str]]]:
+    """Deterministically align string equality/IN literals to unique physical SQLite casing.
+
+    Safety rule (zero false positives):
+    - Only inspects `col = 'val'`, `col != 'val'`, and `col IN ('val1', ...)` where `col` resolves
+      unambiguously to a real `table.column` in `db_id`'s schema.
+    - If `SELECT 1 FROM table WHERE col = 'val' LIMIT 1` already matches >= 1 row, leaves `'val'` untouched.
+    - Only when exact match returns 0 rows AND `COLLATE NOCASE` finds a single unique physical string
+      in `table.column` does it replace `'val'` with the physical database string.
+    """
+    if not sql or not sql.strip():
+        return sql, []
+    try:
+        tree = sqlglot.parse_one(sql, read="sqlite")
+    except Exception:
+        return sql, []
+
+    db_dict = get_db_dictionary(db_id)
+    target_db = db_path if db_path is not None else resolve_db_path(db_id)
+    if not target_db.is_file():
+        return sql, []
+
+    aliases: dict[str, str] = {}
+    ref_tables: list[str] = []
+    for t in tree.find_all(exp.Table):
+        if t.name and t.name.lower() in db_dict.ddl_tables:
+            real_t = db_dict.ddl_tables[t.name.lower()]
+            aliases[t.alias_or_name.lower()] = real_t
+            if real_t not in ref_tables:
+                ref_tables.append(real_t)
+
+    if not ref_tables:
+        return sql, []
+
+    col_owners: dict[str, list[tuple[str, str]]] = {}
+    for (t_low, c_low), real_c in db_dict.ddl_columns.items():
+        col_owners.setdefault(c_low, []).append((db_dict.ddl_tables[t_low], real_c))
+
+    changes: list[dict[str, str]] = []
+    lookup_cache: dict[tuple[str, str, str], str | None] = {}
+    conn = sqlite3.connect(target_db.resolve().as_uri() + "?mode=ro", uri=True)
+    try:
+        for pred in tree.find_all(exp.EQ, exp.NEQ, exp.In):
+            col_node: exp.Column | None = None
+            lits: list[exp.Literal] = []
+            if isinstance(pred, exp.In):
+                if isinstance(pred.this, exp.Column):
+                    col_node = pred.this
+                    lits = [e for e in pred.expressions if isinstance(e, exp.Literal)]
+            else:
+                if isinstance(pred.this, exp.Column) and isinstance(pred.expression, exp.Literal):
+                    col_node = pred.this
+                    lits = [pred.expression]
+                elif isinstance(pred.expression, exp.Column) and isinstance(pred.this, exp.Literal):
+                    col_node = pred.expression
+                    lits = [pred.this]
+
+            if col_node is None or not lits:
+                continue
+
+            c_low = col_node.name.lower()
+            target_col: tuple[str, str] | None = None
+            if col_node.table and col_node.table.lower() in aliases:
+                real_t = aliases[col_node.table.lower()]
+                real_c = db_dict.ddl_columns.get((real_t.lower(), c_low))
+                if real_c:
+                    target_col = (real_t, real_c)
+            elif len(ref_tables) == 1:
+                real_t = ref_tables[0]
+                real_c = db_dict.ddl_columns.get((real_t.lower(), c_low))
+                if real_c:
+                    target_col = (real_t, real_c)
+            else:
+                cands = [(rt, rc) for rt, rc in col_owners.get(c_low, []) if rt in ref_tables]
+                if len(cands) == 1:
+                    target_col = cands[0]
+
+            if target_col is None:
+                continue
+
+            real_t, real_c = target_col
+            qt = '"' + real_t.replace('"', '""') + '"'
+            qc = '"' + real_c.replace('"', '""') + '"'
+
+            for lit in lits:
+                if not lit.is_string or not lit.this:
+                    continue
+                val = lit.this
+                cache_key = (real_t, real_c, val)
+                if cache_key not in lookup_cache:
+                    replacement: str | None = None
+                    try:
+                        exact = conn.execute(
+                            f"SELECT 1 FROM {qt} WHERE {qc} = ? LIMIT 1", (val,)
+                        ).fetchone()
+                        if exact is None:
+                            nocase = conn.execute(
+                                f"SELECT DISTINCT {qc} FROM {qt} WHERE {qc} = ? COLLATE NOCASE LIMIT 2",
+                                (val,),
+                            ).fetchall()
+                            if (
+                                len(nocase) == 1
+                                and isinstance(nocase[0][0], str)
+                                and nocase[0][0] != val
+                            ):
+                                replacement = nocase[0][0]
+                    except sqlite3.Error:
+                        replacement = None
+                    lookup_cache[cache_key] = replacement
+
+                new_val = lookup_cache[cache_key]
+                if new_val is not None:
+                    lit.set("this", new_val)
+                    changes.append({"field": f"{real_t}.{real_c}", "from": val, "to": new_val})
+    finally:
+        conn.close()
+
+    return (tree.sql("sqlite") if changes else sql), changes

@@ -116,3 +116,11 @@ Thumbs.db
 !results/test_qwen38_dict_rag/meta.json
 !results/test_qwen38_dict_rag/paired_summary.json
 !results/test_qwen38_dict_rag/COMPARISON_DICT_RAG.md
+!results/dev_qwen38_dict_rag_case_align/
+!results/dev_qwen38_dict_rag_case_align/summary.json
+!results/dev_qwen38_dict_rag_case_align/audit_summary.json
+!results/dev_qwen38_dict_rag_case_align/meta.json
+!results/test_qwen38_dict_rag_case_align/
+!results/test_qwen38_dict_rag_case_align/summary.json
+!results/test_qwen38_dict_rag_case_align/audit_summary.json
+!results/test_qwen38_dict_rag_case_align/meta.json

@@ -22,11 +22,13 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 from sql_disambig.baselines import sql_gen_messages  # noqa: E402
 from sql_disambig.dataset import resolve_db_path  # noqa: E402
 from sql_disambig.dict_rag import (  # noqa: E402
+    align_sql_literal_case,
     assert_safe_dictionary_source,
     format_dict_context,
     get_db_dictionary,
     load_all_dictionaries,
     plan_with_dict,
+    resolve_dict_code_casing,
     retrieve_and_check_passthrough,
     retrieve_dict_entries,
 )
@@ -36,6 +38,7 @@ def test_anti_leakage_assertions() -> None:
     for forbidden in [
         PROJECT_ROOT / "data" / "splits" / "dev_set.json",
         PROJECT_ROOT / "data" / "splits" / "test_set.json",
+        PROJECT_ROOT / "data" / "splits" / "holdout_set.json",
         PROJECT_ROOT / "data" / "raw" / "mini_dev_2025_sqlite.json",
         PROJECT_ROOT / "results" / "dev_qwen38_v2_1" / "records.json",
         PROJECT_ROOT / "results" / "test_qwen38_v2_1" / "base.json",
@@ -143,6 +146,32 @@ def test_level1_self_disambiguation_gate() -> None:
     assert plan_split["ask"] is True
 
 
+def test_physical_case_alignment() -> None:
+    # 1. Dictionary-level casing drift detection (`legalities.csv` documents lowercase `banned/legal/restricted`)
+    remap = resolve_dict_code_casing("card_games", "legalities", "status", ["banned", "legal", "restricted"])
+    assert remap == {"banned": "Banned", "legal": "Legal", "restricted": "Restricted"}, remap
+
+    # 2. SQL literal case alignment on drifted dictionary code (`banned` -> `Banned`)
+    sql_cg = (
+        "SELECT COUNT(*) FROM cards AS c JOIN legalities AS l ON c.uuid = l.uuid "
+        "WHERE l.status = 'banned' AND c.borderColor = 'white'"
+    )
+    aligned_cg, edits_cg = align_sql_literal_case("card_games", sql_cg)
+    assert "'Banned'" in aligned_cg and "'white'" in aligned_cg
+    assert edits_cg == [{"field": "legalities.status", "from": "banned", "to": "Banned"}]
+
+    # 3. SQL literal case alignment on dirty DB capitalization (`East Bohemia` -> `east Bohemia`)
+    sql_fin = "SELECT COUNT(*) FROM district WHERE A3 = 'East Bohemia'"
+    aligned_fin, edits_fin = align_sql_literal_case("financial", sql_fin)
+    assert "'east Bohemia'" in aligned_fin
+    assert edits_fin == [{"field": "district.A3", "from": "East Bohemia", "to": "east Bohemia"}]
+
+    # 4. Safety check: already valid values and unknown values remain untouched
+    sql_ok = "SELECT COUNT(*) FROM account WHERE frequency = 'POPLATEK PO OBRATU' OR frequency = 'UNKNOWN_CODE'"
+    aligned_ok, edits_ok = align_sql_literal_case("financial", sql_ok)
+    assert aligned_ok == sql_ok and edits_ok == []
+
+
 def estimate_split(split: str) -> dict:
     questions = json.loads((PROJECT_ROOT / "data" / "splits" / f"{split}_set.json").read_text(encoding="utf-8"))
     v21_dir = PROJECT_ROOT / "results" / f"{split}_qwen38_v2_1"
@@ -222,7 +251,8 @@ def main() -> None:
     test_dirty_csv_and_key_fields()
     test_retrieval_precision_and_prompt_equivalence()
     test_level1_self_disambiguation_gate()
-    print("[PASS] All offline unit tests passed (anti-leakage, dirty CSV repair, precision, Level-1 gate).")
+    test_physical_case_alignment()
+    print("[PASS] All offline unit tests passed (anti-leakage, dirty CSV repair, precision, Level-1 gate, case alignment).")
 
     dev_est = estimate_split("dev")
     test_est = estimate_split("test")

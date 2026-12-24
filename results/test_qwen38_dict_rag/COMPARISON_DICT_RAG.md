@@ -162,11 +162,20 @@
 3. **`Q345`（`card_games`，字典解决空值语义 + 追问消解近似列名 `type` vs `types`：`SC+RAG EX=0` → `V2.1+RAG 软约束 EX=1`）**：
    - 第一级字典命中 `cards.side`（*"if this value is empty, then it means this card doesn't have multiple faces"*）帮模型锁定单面卡条件，但候选池在 `c.type` 与 `c.types` 列名及冗余投影列上出现 `[2, 1, 1]` 分歧（`SC+RAG EX=0`）；第二级精准追问 *"filter using the `type` column or the `types` column?"* 获有效回复 *"filter using the 'types' column"*，软约束更新后准确命中（`EX=1`）。
 
-### 6.3 官方静态字典与实际数据/单题口径的文档漂移（Documentation Drift）与检索边界案例
-1. **`Q356` & `Q383`（`card_games`，官方静态 CSV 与底层 SQLite 实存编码冲突）**：
-   - **`Q356`（符号漂移）**：询问 *"How many cards have infinite power?"*。官方 `cards.csv` 明确记载 `∞ means infinite power; null or * refers to unknown power`，因此 `SC+RAG` `4:0` 全票写出 `WHERE power = '∞'` 并被第一级字典自消歧放行（`EX=0`）；然而底层 SQLite 数据库中实际并未存储 `'∞'`，该题 `gold_evidence` 将无限攻击力标注为 `power = '*'`（无字典 `V2.1` 因直接探查 SQLite 列值未见 `'∞'` 而通过追问选中了 `'*'`）。
-   - **`Q383`（大小写漂移）**：询问 *"How many of the banned cards are white border?"*。官方 `legalities.csv` 的 `value_description` 写作全小写列表 `• legal • banned • restricted`，导致 `SC+RAG` `4:0` 写出大小写敏感的 `WHERE l.status = 'banned'`（返回 0 行，`EX=0`），而 SQLite 实存值（及原 DDL `example`）为首字母大写的 `'Banned'`（无字典组答对）。
+### 6.3 官方静态字典与实际数据/单题口径的文档漂移（Documentation Drift）与物理大小写自动对齐验证
+1. **`Q356` & `Q383`（`card_games`，通用字典与单题口径冲突 vs 物理大小写漂移）**：
+   - **`Q356`（通用字典规范与单题口径冲突）**：询问 *"How many cards have infinite power?"*。官方 `cards.csv` 明确记载 `∞ means infinite power; null or * refers to unknown power`，因此 `SC+RAG` `4:0` 全票写出 `WHERE power = '∞'` 并被第一级字典自消歧放行（查出 2 行，`EX=0`）；底层 SQLite 原表中实际同时存有 `2` 行 `'∞'` 与 `429` 行 `'*'`，而该题 `gold_evidence` 将无限攻击力指定为 `power = '*'`。
+   - **`Q383`（物理大小写漂移）**：询问 *"How many of the banned cards are white border?"*。官方 `legalities.csv` 的 `value_description` 写作全小写列表 `• legal • banned • restricted`，导致 `SC+RAG` `4:0` 写出大小写敏感的 `WHERE l.status = 'banned'`（返回 0 行，`EX=0`），而 SQLite 实存值（42.7 万行）均为首字母大写的 `'Banned'` / `'Legal'` / `'Restricted'`。
 2. **`Q1457` & `Q1460`（`student_club`，官方字典拼接规范与单题投影列数冲突）**：
    - 官方 `Member.csv` 在 `member.last_name` 中显式规定：*"full name is first_name + last_name. e.g. ... Thus, his/her full name is Angela Sanders."* 模型严格遵照该官方字典将 *"full name"* 写为单列字符串拼接 `m.first_name || ' ' || m.last_name AS full_name`；但 `Q1457` 与 `Q1460` 的单题私有 `gold_evidence` 却临时约定 `full name refers to first_name, last_name`（输出两列而非拼接单列），按列集合严格比对的 EX 判分因此记为 0，直接解释了 `student_club` 的全部 2 题回落。
-3. **方法学启示**：
-   - 上述边界案例揭示了一个极具工程与学术价值的结论：**官方静态数据字典并非永远与生产库物理存储 100% 同步**。未来改进可在第一级字典自消歧放行前叠加**零成本数据库实值校验（DB Value Grounding Verification）**——若字典声称的字面量（如 `'∞'` 或小写 `'banned'`）在 SQLite 对应列中 `SELECT 1 ... LIMIT 1` 实测为 0 行，则自动判定发生“文档漂移”，回退至列实值探查或触发第二级用户澄清，从而兼得静态字典的高覆盖率与执行接地的抗漂移鲁棒性。
+3. **确定性物理大小写自动对齐消融验证（`--align-case`，0 次新增 API 请求）**：
+   - 针对上述物理大小写漂移，`src/sql_disambig/dict_rag.py` 新增 `resolve_dict_code_casing` 与 `align_sql_literal_case`：当 SQL 字符串等值/集合谓词（`col = 'val'` / `IN (...)`）在 SQLite 原表精确匹配返回 **0 行**，且忽略大小写（`COLLATE NOCASE`）在该列恰好存在**唯一**物理字符串时，自动对齐为实存大小写（详见 `results/test_qwen38_dict_rag_case_align/summary.json`）：
+
+| 物理大小写对齐消融（N=240，0 API 调用） | 对齐前 EX | **+ 物理大小写对齐后 EX** | 追问题数（追问率） | 相对 `Direct (122)` W→R / R→W / p | 相对 `纯净 SC (130)` W→R / R→W / p |
+|---|---:|---:|---:|---|---|
+| `Direct+RAG + CaseAlign` | 125 (52.08%) | **127 (52.92%)** | 0 (0.00%) | 13 / 8 / `0.383310` | 12 / 15 / `0.701108` |
+| `SC+RAG + CaseAlign` | 135 (56.25%) | **137 (57.08%)** | 0 (0.00%) | **21 / 6 / `0.005925`** | 13 / 6 / `0.167068` |
+| `V2.1+RAG 硬护栏 + CaseAlign` | 136 (56.67%) | **138 (57.50%)** | **84 (35.00%)** | **22 / 6 / `0.003719`** | 14 / 6 / `0.115318` |
+| **`V2.1+RAG 软约束 + CaseAlign`** | 138 (57.50%) | **140 (58.33%)** | **84 (35.00%)** | **24 / 6 / `0.001431`** | **15 / 5 / `0.041389`** |
+
+   - **实证结果**：全集 240 题实现 **+2 修对、0 改错**——既修对了官方字典大小写漂移的 `Q383`（`'banned' → 'Banned'`），也修对了脏数据库大小写不一致的 `Q89`（`financial.district.A3: 'East Bohemia' → 'east Bohemia'`，使 `financial` 库达到 **`9/21 = 42.9%`，100% 追平 `Oracle` 上限**）；同时使 4 道原本因个别采样大小写差异而票数分裂的题目（`Q89, Q415, Q739, Q1484`）凝聚为高票共识，将总追问进一步从 **88 题压缩至 84 题（`35.00%`）**，且 `V2.1+RAG 软约束 + CaseAlign` 相对 `Direct`（$p=0.001431$）与相对 `纯净 SC`（$p=0.041389 < 0.05$）均达到统计显著提升。
