@@ -51,5 +51,28 @@
     },
     "file": "test_set.json",
     "sha256": "b5aed07867dd94d4e5971e62ef9eaafc17df8a34e438eae781021b0071d0cb8e"
+  },
+  "holdout": {
+    "count": 226,
+    "by_db": {
+      "california_schools": 6,
+      "financial": 8,
+      "toxicology": 15,
+      "card_games": 26,
+      "codebase_community": 24,
+      "superhero": 28,
+      "formula_1": 41,
+      "european_football_2": 27,
+      "thrombosis_prediction": 25,
+      "student_club": 23,
+      "debit_card_specializing": 3
+    },
+    "by_difficulty": {
+      "moderate": 159,
+      "challenging": 11,
+      "simple": 56
+    },
+    "file": "holdout_set.json",
+    "sha256": "59b1cedcba315ae55d087c87be7e57ddd4a71dfccc82e8f9e9848ed18cffc6fb"
   }
 }
