@@ -1,0 +1,91 @@
+{
+  "turns": 494,
+  "v21_by_arm": {
+    "text_clarify": {
+      "sql_leak": 7,
+      "unsupported_fact": 1,
+      "unsupported_direction": 0,
+      "unrelated": 0,
+      "partial_reply": 0,
+      "refused": 1,
+      "valid_reply": 9
+    },
+    "v21": {
+      "sql_leak": 9,
+      "unsupported_fact": 4,
+      "unsupported_direction": 2,
+      "unrelated": 2,
+      "partial_reply": 6,
+      "refused": 47,
+      "valid_reply": 35
+    },
+    "v21_rag": {
+      "sql_leak": 6,
+      "unsupported_fact": 8,
+      "unsupported_direction": 2,
+      "unrelated": 0,
+      "partial_reply": 2,
+      "refused": 39,
+      "valid_reply": 25
+    },
+    "v21_rag_case": {
+      "sql_leak": 6,
+      "unsupported_fact": 7,
+      "unsupported_direction": 2,
+      "unrelated": 0,
+      "partial_reply": 2,
+      "refused": 38,
+      "valid_reply": 25
+    },
+    "v21_soft": {
+      "sql_leak": 9,
+      "unsupported_fact": 4,
+      "unsupported_direction": 2,
+      "unrelated": 2,
+      "partial_reply": 6,
+      "refused": 47,
+      "valid_reply": 35
+    },
+    "v21_soft_rag": {
+      "sql_leak": 6,
+      "unsupported_fact": 8,
+      "unsupported_direction": 2,
+      "unrelated": 0,
+      "partial_reply": 2,
+      "refused": 39,
+      "valid_reply": 25
+    },
+    "v21_soft_rag_case": {
+      "sql_leak": 6,
+      "unsupported_fact": 7,
+      "unsupported_direction": 2,
+      "unrelated": 0,
+      "partial_reply": 2,
+      "refused": 38,
+      "valid_reply": 25
+    }
+  },
+  "unrelated": 4,
+  "blocked": 74,
+  "valid": 179,
+  "questions": 102,
+  "guard_triggered": 49,
+  "unsupported_blocked": 51,
+  "sql_or_alias_candidates": 5,
+  "scope_candidates": 15,
+  "abstentions": 315,
+  "review_required": 18,
+  "gate": {
+    "retrieved": 155,
+    "ask_111": 66,
+    "invalid_fallback": 315,
+    "ask_100": 24,
+    "ask_000": 127,
+    "resolved_rag": 15,
+    "resolved_rag_case": 16,
+    "ask_011": 7,
+    "ask_010": 2,
+    "passthrough": 71
+  },
+  "full_sql_matches": 0
+}

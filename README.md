@@ -6,6 +6,18 @@
 
 ---
 
+## Stage-2 终期 226 题封存集独立盲测与 466 题全集验证
+
+[226 题独立盲测与 466 题合并报告](results/holdout_qwen38_sf_final/FINAL_BLIND_TEST_REPORT.md) · [配对统计与 Holm 校正汇总](results/holdout_qwen38_sf_final/paired_summary.json)
+
+核心消歧、检索与大小写对齐代码冻结于 `e5a6da5` 后，从 496 道合格题目池中提取此前零接触的剩余 226 道题封存为 `data/splits/holdout_set.json`，一次性运行全部 14 组配置并校验 SHA256、直通一致性、无效回复 100% 回退与零 SQL 泄露。终版 `V2.1+RAG+CaseAlign` 在 226 道盲测题上达到 **64.16%（145/226，Macro EX 65.57%，可执行率 100%，追问率 32.30%）**，相对 `Direct`（$p=0.00016$）与同池纯净 `SC`（Holm 校正 $p_{\text{Holm}}=0.00161$）均显著提升；466 题合并全集达 **61.16%（285/466）**。
+
+~~~powershell
+python -X utf8 scripts/build_holdout.py
+python -X utf8 scripts/run_holdout_blind.py
+python -X utf8 scripts/report_holdout.py
+~~~
+
 ## V2.2 官方数据字典 RAG 与两级协同消歧正交实验
 
 [240 题数据字典正交诊断报告](results/test_qwen38_dict_rag/COMPARISON_DICT_RAG.md) · [配对统计汇总](results/test_qwen38_dict_rag/paired_summary.json)

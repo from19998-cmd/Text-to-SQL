@@ -124,3 +124,11 @@ Thumbs.db
 !results/test_qwen38_dict_rag_case_align/summary.json
 !results/test_qwen38_dict_rag_case_align/audit_summary.json
 !results/test_qwen38_dict_rag_case_align/meta.json
+
+# Stage-2 226-question independent blind holdout aggregate outputs only
+!results/holdout_qwen38_sf_final/
+!results/holdout_qwen38_sf_final/summary.json
+!results/holdout_qwen38_sf_final/paired_summary.json
+!results/holdout_qwen38_sf_final/audit_summary.json
+!results/holdout_qwen38_sf_final/meta.json
+!results/holdout_qwen38_sf_final/FINAL_BLIND_TEST_REPORT.md
